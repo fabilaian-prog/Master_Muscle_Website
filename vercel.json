@@ -1,5 +1,14 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/MasterMuscle/Homepage.html" }
+    { "source": "/",                   "destination": "/MasterMuscle/Homepage.html" },
+    { "source": "/Homepage.html",      "destination": "/MasterMuscle/Homepage.html" },
+    { "source": "/About.html",         "destination": "/MasterMuscle/About.html" },
+    { "source": "/Services.html",      "destination": "/MasterMuscle/Services.html" },
+    { "source": "/Contacts.html",      "destination": "/MasterMuscle/Contacts.html" },
+    { "source": "/Login.html",         "destination": "/MasterMuscle/Login.html" },
+    { "source": "/Register.html",      "destination": "/MasterMuscle/Register.html" },
+    { "source": "/Dashboard.html",     "destination": "/MasterMuscle/Dashboard.html" },
+    { "source": "/MembershipApply.html","destination": "/MasterMuscle/MembershipApply.html" },
+    { "source": "/firebase-config.js", "destination": "/MasterMuscle/firebase-config.js" }
   ]
 }
