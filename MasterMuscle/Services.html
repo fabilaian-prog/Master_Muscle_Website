@@ -79,6 +79,10 @@
         #profile-avatar { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
         #profile-avatar:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(220,38,38,0.5); }
 
+        /* ── Prevent login-button flash on load ── */
+        #nav-auth-wrap { opacity: 0; transition: opacity 0.15s ease; }
+        #nav-auth-wrap.auth-ready { opacity: 1; }
+
         /* ── Ripple ── */
         .ripple-btn { position: relative; overflow: hidden; }
         .ripple-btn .ripple {
@@ -506,6 +510,7 @@
         import { auth } from './firebase-config.js';
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         onAuthStateChanged(auth, (user) => {
+            const wrap = document.getElementById('nav-auth-wrap');
             if (user) {
                 document.getElementById('nav-login-item').classList.add('hidden');
                 document.getElementById('nav-profile-wrap').classList.remove('hidden');
@@ -516,6 +521,7 @@
                 document.getElementById('dropdown-name').textContent = user.displayName || user.email;
                 document.getElementById('dropdown-email').textContent = user.email;
             }
+            wrap.classList.add('auth-ready');
         });
         document.getElementById('profile-avatar').addEventListener('click', e => { e.stopPropagation(); document.getElementById('profile-dropdown').classList.toggle('open'); });
         document.addEventListener('click', () => document.getElementById('profile-dropdown').classList.remove('open'));
