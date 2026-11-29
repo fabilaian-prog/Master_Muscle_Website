@@ -8,9 +8,90 @@
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* ── Cursor glow ── */
+        #cursor-glow {
+            pointer-events: none;
+            position: fixed;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220,38,38,0.13) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: left 0.08s linear, top 0.08s linear;
+            z-index: 9999;
+        }
+
+        /* ── Hero title shimmer ── */
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .hero-shimmer {
+            background: linear-gradient(90deg, #fff 30%, #ef4444 50%, #fff 70%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        /* ── Card 3-D tilt ── */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            will-change: transform;
+        }
+        .tilt-card:hover {
+            box-shadow: 0 20px 50px rgba(220,38,38,0.18);
+        }
+        .tilt-card .card-inner {
+            transform: translateZ(14px);
+            transition: transform 0.15s ease;
+        }
+
+        /* ── CTA button ripple ── */
+        .ripple-btn { position: relative; overflow: hidden; }
+        .ripple-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-anim 0.55s linear;
+            background: rgba(220,38,38,0.35);
+            pointer-events: none;
+        }
+        @keyframes ripple-anim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* ── Nav link hover underline slide ── */
+        nav ul li a:not(.bg-red-700) {
+            position: relative;
+        }
+        nav ul li a:not(.bg-red-700)::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ef4444;
+            transition: width 0.25s ease;
+        }
+        nav ul li a:not(.bg-red-700):hover::after { width: 100%; }
+
+        /* ── EST badge pulse ── */
+        @keyframes badge-pulse {
+            0%, 100% { transform: scale(1) rotate(-3deg); }
+            50%       { transform: scale(1.06) rotate(-3deg); }
+        }
+        .est-badge { animation: badge-pulse 2.4s ease-in-out infinite; }
+    </style>
 </head>
 
 <body class="bg-black font-sans antialiased">
+    <!-- cursor glow -->
+    <div id="cursor-glow"></div>
 
     <nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
         <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl px-4 py-5 relative">
@@ -29,9 +110,9 @@
             </button>
 
             <div class="hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 lg:static lg:block lg:w-auto lg:border-none lg:bg-transparent z-50 shadow-2xl" id="mobile-menu">
-                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:space-x-10 lg:items-center">
+                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:gap-x-6 lg:items-center">
                     <li>
-                        <a href="Homepage.html" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 pb-1 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Home</a>
+                        <a href="Homepage.html" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Home</a>
                     </li>
                     <li>
                         <a href="Services.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Services</a>
@@ -41,6 +122,16 @@
                     </li>
                     <li>
                         <a href="Contacts.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Contacts</a>
+                    </li>
+                    <!-- Auth-aware nav items (toggled by JS) -->
+                    <li id="nav-dashboard-item" class="hidden">
+                        <a href="Dashboard.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Dashboard</a>
+                    </li>
+                    <li id="nav-logout-item" class="hidden">
+                        <button id="nav-logout-btn" class="block py-3 text-gray-400 hover:text-white transition-colors lg:py-0 text-left font-medium">Sign Out</button>
+                    </li>
+                    <li id="nav-login-item">
+                        <a href="Login.html" class="block py-3 lg:py-2 text-white bg-red-700 hover:bg-red-800 font-black uppercase tracking-widest text-xs px-5 rounded-lg transition-all">Login</a>
                     </li>
                 </ul>
             </div>
@@ -55,7 +146,7 @@
 
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-2xl pt-32 pb-24 md:pt-48 md:pb-32 text-center">
-                <h1 data-aos="fade-up" class="text-5xl sm:text-6xl md:text-8xl font-bold tracking-tight text-white uppercase italic">
+                <h1 data-aos="fade-up" class="text-5xl sm:text-6xl md:text-8xl font-bold tracking-tight uppercase italic hero-shimmer">
                     Master Your Muscle
                 </h1>
                 <p data-aos="fade-up" data-aos-delay="200" class="mt-6 text-base sm:text-lg leading-8 text-gray-300 drop-shadow-lg px-2">
@@ -66,8 +157,8 @@
                     Join us and unleash your full potential.
                 </p>
                 <div data-aos="fade-up" data-aos-delay="400" class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-x-6">
-                    <a href="Services.html"
-                        class="w-full sm:w-auto rounded-md bg-white px-8 py-4 text-base font-bold text-black shadow-sm hover:bg-gray-200 transition-all uppercase text-center">Get
+                    <a href="MembershipApply.html"
+                        class="ripple-btn w-full sm:w-auto rounded-md bg-white px-8 py-4 text-base font-bold text-black shadow-sm hover:bg-gray-200 transition-all uppercase text-center">Get
                         started</a>
                 </div>
             </div>
@@ -81,20 +172,26 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            <div data-aos="fade-up" data-aos-delay="100" class="bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group">
-                <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Walk-In Sessions</h4>
-                <p class="text-gray-400 mb-6 text-sm md:text-base">Full access to our gym facilities during open hours.</p>
-                <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Rates →</a>
+            <div data-aos="fade-up" data-aos-delay="100" class="tilt-card bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group cursor-pointer">
+                <div class="card-inner">
+                    <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Walk-In Sessions</h4>
+                    <p class="text-gray-400 mb-6 text-sm md:text-base">Full access to our gym facilities during open hours.</p>
+                    <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Rates →</a>
+                </div>
             </div>
-            <div data-aos="fade-up" data-aos-delay="250" class="bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group">
-                <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Membership Training</h4>
-                <p class="text-gray-400 mb-6 text-sm md:text-base">Unlimited access to gym facilities with personalized training plans.</p>
-                <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Plans →</a>
+            <div data-aos="fade-up" data-aos-delay="250" class="tilt-card bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group cursor-pointer">
+                <div class="card-inner">
+                    <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Membership Training</h4>
+                    <p class="text-gray-400 mb-6 text-sm md:text-base">Unlimited access to gym facilities with personalized training plans.</p>
+                    <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Plans →</a>
+                </div>
             </div>
-            <div data-aos="fade-up" data-aos-delay="400" class="bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group">
-                <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Personal Training</h4>
-                <p class="text-gray-400 mb-6 text-sm md:text-base">One-on-one coaching tailored to your specific body goals, injuries, and fitness level.</p>
-                <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Pricing →</a>
+            <div data-aos="fade-up" data-aos-delay="400" class="tilt-card bg-zinc-900 p-6 md:p-8 rounded-2xl border border-gray-800 hover:border-red-700 transition-all group cursor-pointer">
+                <div class="card-inner">
+                    <h4 class="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">Personal Training</h4>
+                    <p class="text-gray-400 mb-6 text-sm md:text-base">One-on-one coaching tailored to your specific body goals, injuries, and fitness level.</p>
+                    <a href="Services.html" class="text-red-700 font-bold group-hover:underline inline-block">View Pricing →</a>
+                </div>
             </div>
         </div>
     </section>
@@ -126,7 +223,7 @@
                     class="rounded-2xl shadow-2xl w-full h-72 sm:h-96 lg:h-[500px] object-cover object-center"
                     alt="Gym Culture">
                 
-                <div class="absolute -bottom-4 -left-4 md:-bottom-6 md:-left-6 bg-red-700 text-white p-6 md:p-8 rounded-xl hidden sm:block shadow-2xl transform hover:scale-105 transition-transform">
+                <div class="est-badge absolute -bottom-4 -left-4 md:-bottom-6 md:-left-6 bg-red-700 text-white p-6 md:p-8 rounded-xl hidden sm:block shadow-2xl">
                     <p class="text-2xl md:text-4xl font-black italic tracking-tighter">EST. 2021</p>
                 </div>
             </div>
@@ -147,10 +244,55 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({
-            duration: 800,
-            once: true,
-            offset: 50 
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        /* ── Cursor glow ── */
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', e => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top  = e.clientY + 'px';
+        });
+
+        /* ── CTA ripple ── */
+        document.querySelectorAll('.ripple-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const r = document.createElement('span');
+                r.classList.add('ripple');
+                const size = Math.max(this.clientWidth, this.clientHeight);
+                r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - this.getBoundingClientRect().left - size/2}px;top:${e.clientY - this.getBoundingClientRect().top - size/2}px`;
+                this.appendChild(r);
+                r.addEventListener('animationend', () => r.remove());
+            });
+        });
+
+        /* ── 3-D tilt on cards ── */
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top  + rect.height / 2;
+                const dx = (e.clientX - cx) / (rect.width  / 2);
+                const dy = (e.clientY - cy) / (rect.height / 2);
+                card.style.transform = `perspective(700px) rotateY(${dx * 8}deg) rotateX(${-dy * 8}deg) scale3d(1.03,1.03,1.03)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    </script>
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('nav-login-item').classList.add('hidden');
+                document.getElementById('nav-dashboard-item').classList.remove('hidden');
+                document.getElementById('nav-logout-item').classList.remove('hidden');
+            }
+        });
+        document.getElementById('nav-logout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.reload();
         });
     </script>
 </body>

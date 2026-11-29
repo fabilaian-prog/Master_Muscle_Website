@@ -15,10 +15,50 @@
             border-bottom: 2px solid #dc2626;
             text-shadow: 0 0 8px rgba(220, 38, 38, 0.5);
         }
+
+        /* ── Cursor glow ── */
+        #cursor-glow {
+            pointer-events: none; position: fixed;
+            width: 340px; height: 340px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(220,38,38,0.12) 0%, transparent 70%);
+            transform: translate(-50%,-50%);
+            transition: left 0.08s linear, top 0.08s linear;
+            z-index: 9999;
+        }
+
+        /* ── Stat counter ── */
+        .stat-num { transition: color 0.3s; }
+
+        /* ── Feature card lift ── */
+        .feature-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(220,38,38,0.15);
+            border-color: rgba(185,28,28,0.5);
+        }
+        /* icon spin on hover */
+        .feature-card:hover .icon-wrap svg {
+            transform: rotate(10deg) scale(1.15);
+        }
+        .feature-card .icon-wrap svg {
+            transition: transform 0.3s ease;
+        }
+
+        /* ── Nav underline slide ── */
+        nav ul li a:not(.bg-red-700):not(.active-link) { position: relative; }
+        nav ul li a:not(.bg-red-700):not(.active-link)::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 2px; background: #ef4444;
+            transition: width 0.25s ease;
+        }
+        nav ul li a:not(.bg-red-700):not(.active-link):hover::after { width: 100%; }
     </style>
 </head>
 
 <body class="bg-black font-sans antialiased text-gray-200">
+    <div id="cursor-glow"></div>
 
     <nav class="bg-black/95 backdrop-blur-md border-b border-gray-800 sticky top-0 z-50">
         <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4 relative">
@@ -35,11 +75,14 @@
             </button>
 
             <div class="hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 lg:static lg:block lg:w-auto lg:border-none lg:bg-transparent z-50 shadow-2xl" id="mobile-menu">
-                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:space-x-8">
+                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:gap-x-6 lg:items-center">
                     <li><a href="Homepage.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Home</a></li>
                     <li><a href="Services.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Services</a></li>
                     <li><a href="About.html" class="block py-3 px-3 active-link lg:p-0 font-bold tracking-wider">About</a></li>
                     <li><a href="Contacts.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Contacts</a></li>
+                    <li id="nav-dashboard-item" class="hidden"><a href="Dashboard.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Dashboard</a></li>
+                    <li id="nav-logout-item" class="hidden"><button id="nav-logout-btn" class="block py-3 px-3 text-gray-400 hover:text-white lg:p-0 transition text-left font-medium">Sign Out</button></li>
+                    <li id="nav-login-item"><a href="Login.html" class="block py-3 lg:py-2 text-white bg-red-700 hover:bg-red-800 font-black uppercase tracking-widest text-xs px-5 rounded-lg transition-all">Login</a></li>
                 </ul>
             </div>
         </div>
@@ -59,11 +102,11 @@
                 
                 <div class="grid grid-cols-2 gap-4 md:gap-8 pt-4">
                     <div class="border-l-2 border-red-700 pl-4">
-                        <p class="text-3xl md:text-4xl font-bold text-white">100+</p>
+                        <p class="text-3xl md:text-4xl font-bold text-white stat-num" data-target="100" data-suffix="+">0+</p>
                         <p class="text-gray-500 text-sm uppercase tracking-tighter">Active Members</p>
                     </div>
                     <div class="border-l-2 border-red-700 pl-4">
-                        <p class="text-3xl md:text-4xl font-bold text-white">10+</p>
+                        <p class="text-3xl md:text-4xl font-bold text-white stat-num" data-target="10" data-suffix="+">0+</p>
                         <p class="text-gray-500 text-sm uppercase tracking-tighter">Expert Trainers</p>
                     </div>
                 </div>
@@ -112,24 +155,24 @@
 
     <section class="max-w-screen-xl mx-auto px-6 py-16 border-t border-gray-900">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-            <div class="bg-gray-900/30 p-8 rounded-2xl border border-gray-800 hover:border-red-900 transition text-center" data-aos="fade-up" data-aos-delay="100">
-                <div class="bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
+            <div class="feature-card bg-gray-900/30 p-8 rounded-2xl border border-gray-800 text-center" data-aos="fade-up" data-aos-delay="100">
+                <div class="icon-wrap bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
                     <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                 </div>
                 <h3 class="text-xl font-bold text-white uppercase mb-3">Elite Equipment</h3>
                 <p class="text-gray-400 text-sm">Professional racks and high-end cardio machines for your ultimate transformation.</p>
             </div>
 
-            <div class="bg-gray-900/30 p-8 rounded-2xl border border-gray-800 hover:border-red-900 transition text-center" data-aos="fade-up" data-aos-delay="200">
-                <div class="bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
+            <div class="feature-card bg-gray-900/30 p-8 rounded-2xl border border-gray-800 text-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="icon-wrap bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
                     <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                 </div>
                 <h3 class="text-xl font-bold text-white uppercase mb-3">Expert Coaching</h3>
                 <p class="text-gray-400 text-sm">Certified trainers who motivate, correct form, and push you to your absolute limits.</p>
             </div>
 
-            <div class="bg-gray-900/30 p-8 rounded-2xl border border-gray-800 hover:border-red-900 transition text-center" data-aos="fade-up" data-aos-delay="300">
-                <div class="bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
+            <div class="feature-card bg-gray-900/30 p-8 rounded-2xl border border-gray-800 text-center" data-aos="fade-up" data-aos-delay="300">
+                <div class="icon-wrap bg-red-700/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 border border-red-700/30">
                     <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                 </div>
                 <h3 class="text-xl font-bold text-white uppercase mb-3">Community First</h3>
@@ -151,13 +194,51 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    
-    <script>
-        AOS.init({
-            duration: 900,
-            once: true,
-            offset: 50
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('nav-login-item').classList.add('hidden');
+                document.getElementById('nav-dashboard-item').classList.remove('hidden');
+                document.getElementById('nav-logout-item').classList.remove('hidden');
+            }
         });
+        document.getElementById('nav-logout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.reload();
+        });
+    </script>
+    <script>
+        AOS.init({ duration: 900, once: true, offset: 50 });
+
+        /* ── Cursor glow ── */
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', e => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top  = e.clientY + 'px';
+        });
+
+        /* ── Stat count-up ── */
+        const statEls = document.querySelectorAll('.stat-num');
+        const statObs = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const target = parseInt(el.dataset.target, 10);
+                const suffix = el.dataset.suffix || '';
+                const start = performance.now();
+                const dur = 1200;
+                (function step(now) {
+                    const pct = Math.min((now - start) / dur, 1);
+                    const ease = 1 - Math.pow(1 - pct, 3);
+                    el.textContent = Math.round(ease * target) + suffix;
+                    if (pct < 1) requestAnimationFrame(step);
+                })(start);
+                statObs.unobserve(el);
+            });
+        }, { threshold: 0.6 });
+        statEls.forEach(el => statObs.observe(el));
 
         document.addEventListener("DOMContentLoaded", function () {
             

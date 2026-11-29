@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Muscle - Apply for Membership</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+
+<body class="bg-black font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAV -->
+    <nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
+        <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl px-4 py-5 relative">
+            <a href="Homepage.html" class="flex items-center space-x-4">
+                <img src="../images/logo.webp" alt="Master Muscle Logo"
+                    class="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover border border-gray-700">
+                <span class="text-white self-center text-xl sm:text-2xl font-bold tracking-tight whitespace-nowrap">Master Muscle</span>
+            </a>
+
+            <button data-collapse-toggle="mobile-menu" type="button"
+                class="inline-flex items-center p-2 text-gray-400 rounded-lg lg:hidden hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-700" aria-controls="mobile-menu" aria-expanded="false">
+                <span class="sr-only">Open main menu</span>
+                <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3 5h14a1 1 0 110 2H3a1 1 0 110-2zm0 4h14a1 1 0 110 2H3a1 1 0 110-2zm0 4h14a1 1 0 110 2H3a1 1 0 110-2z" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+
+            <div class="hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 lg:static lg:block lg:w-auto lg:border-none lg:bg-transparent z-50 shadow-2xl" id="mobile-menu">
+                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:gap-x-6 lg:items-center">
+                    <li><a href="Homepage.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Home</a></li>
+                    <li><a href="Services.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Services</a></li>
+                    <li><a href="About.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">About</a></li>
+                    <li><a href="Contacts.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Contacts</a></li>
+                    <li id="nav-auth-item" class="hidden">
+                        <a href="Dashboard.html" id="nav-dashboard-link" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 pb-1 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Dashboard</a>
+                    </li>
+                    <li id="nav-login-item">
+                        <a href="Login.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Login</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading gate shown while Firebase resolves auth -->
+    <div id="auth-loading" class="flex-1 flex items-center justify-center">
+        <p class="text-gray-500 uppercase tracking-widest text-sm animate-pulse">Checking session…</p>
+    </div>
+
+    <!-- Main content — hidden until auth is resolved -->
+    <main id="page-content" class="hidden flex-1 px-4 py-16">
+        <div class="max-w-3xl mx-auto">
+            <!-- Page header -->
+            <div data-aos="fade-up" class="text-center mb-12">
+                <h2 class="text-red-700 font-bold uppercase tracking-widest text-sm mb-2">Membership Application</h2>
+                <h1 class="text-5xl font-black text-white uppercase italic">Apply Now</h1>
+                <p class="text-gray-400 mt-4 text-base">Fill out the form below. Our staff will review your application and confirm your membership within 24 hours.</p>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alert-error" class="hidden mb-6 bg-red-900/50 border border-red-700 text-red-200 text-sm font-bold px-4 py-3 rounded-lg" role="alert"></div>
+            <div id="alert-success" class="hidden mb-6 bg-green-900/50 border border-green-700 text-green-200 text-sm font-bold px-5 py-4 rounded-lg" role="alert"></div>
+
+            <!-- Already-applied banner -->
+            <div id="already-applied" class="hidden mb-6 bg-zinc-900 border border-yellow-600 text-yellow-300 text-sm font-bold px-5 py-4 rounded-lg">
+                You already have a membership application on file. Visit your
+                <a href="Dashboard.html" class="underline text-yellow-200 hover:text-white ml-1">Dashboard</a> to check the status.
+            </div>
+
+            <!-- Application Form -->
+            <form id="apply-form" class="space-y-8">
+
+                <!-- Step 1: Choose Plan -->
+                <div data-aos="fade-up" class="bg-zinc-900 border border-gray-800 rounded-2xl p-8">
+                    <h3 class="text-white font-black uppercase tracking-widest text-lg mb-6">1. Choose Your Plan</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Monthly Regular -->
+                        <label class="plan-card cursor-pointer border-2 border-gray-700 rounded-xl p-5 flex flex-col gap-2 hover:border-red-700 transition-all has-[:checked]:border-red-600 has-[:checked]:bg-red-900/10">
+                            <input type="radio" name="plan" value="monthly_regular" class="sr-only" required>
+                            <span class="text-white font-black text-base uppercase">Monthly</span>
+                            <span class="text-gray-400 text-xs uppercase tracking-widest">Regular</span>
+                            <span class="text-3xl font-black text-white mt-1">₱800<span class="text-sm text-gray-400 font-bold">/mo</span></span>
+                            <span class="text-[10px] text-gray-500 uppercase tracking-wider">₱1,000 first month (reg. fee)</span>
+                        </label>
+
+                        <!-- Monthly Student -->
+                        <label class="plan-card cursor-pointer border-2 border-gray-700 rounded-xl p-5 flex flex-col gap-2 hover:border-red-700 transition-all has-[:checked]:border-red-600 has-[:checked]:bg-red-900/10">
+                            <input type="radio" name="plan" value="monthly_student" class="sr-only">
+                            <span class="text-white font-black text-base uppercase">Monthly</span>
+                            <span class="text-red-500 text-xs uppercase tracking-widest font-bold">Student</span>
+                            <span class="text-3xl font-black text-red-500 mt-1">₱600<span class="text-sm text-gray-400 font-bold">/mo</span></span>
+                            <span class="text-[10px] text-gray-500 uppercase tracking-wider">Valid student ID required</span>
+                        </label>
+
+                        <!-- Yearly -->
+                        <label class="plan-card cursor-pointer border-2 border-gray-700 rounded-xl p-5 flex flex-col gap-2 hover:border-red-700 transition-all has-[:checked]:border-red-600 has-[:checked]:bg-red-900/10">
+                            <input type="radio" name="plan" value="yearly" class="sr-only">
+                            <span class="text-white font-black text-base uppercase">Yearly</span>
+                            <span class="text-gray-400 text-xs uppercase tracking-widest">Regular / Student</span>
+                            <span class="text-3xl font-black text-white mt-1">₱500–₱400<span class="text-sm text-gray-400 font-bold">/mo</span></span>
+                            <span class="text-[10px] text-gray-500 uppercase tracking-wider">Lowest possible rate</span>
+                        </label>
+                    </div>
+                    <div id="plan-error" class="hidden text-red-500 text-xs font-bold mt-3">Please select a membership plan.</div>
+                </div>
+
+                <!-- Step 2: Personal Details -->
+                <div data-aos="fade-up" data-aos-delay="100" class="bg-zinc-900 border border-gray-800 rounded-2xl p-8">
+                    <h3 class="text-white font-black uppercase tracking-widest text-lg mb-6">2. Your Details</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">First Name</label>
+                            <input id="firstName" type="text" placeholder="Juan" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Last Name</label>
+                            <input id="lastName" type="text" placeholder="Dela Cruz" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Email</label>
+                            <input id="email" type="email" placeholder="your@email.com" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Phone Number</label>
+                            <input id="phone" type="tel" placeholder="09xxxxxxxxx" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Date of Birth</label>
+                            <input id="dob" type="date" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Sex</label>
+                            <select id="sex" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                                <option value="" disabled selected>Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other / Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Address</label>
+                        <input id="address" type="text" placeholder="Barangay, Municipality, Province" required
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Emergency Contact Name &amp; Number</label>
+                        <input id="emergency" type="text" placeholder="Maria Dela Cruz — 09xxxxxxxxx"
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Health Concerns / Notes <span class="text-gray-600 lowercase tracking-normal font-medium">(optional)</span></label>
+                        <textarea id="health" rows="3" placeholder="Any injuries, conditions, or goals our trainers should know about?"
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all"></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 3: Agreement & Submit -->
+                <div data-aos="fade-up" data-aos-delay="200" class="bg-zinc-900 border border-gray-800 rounded-2xl p-8">
+                    <h3 class="text-white font-black uppercase tracking-widest text-lg mb-6">3. Agreement</h3>
+                    <label class="flex items-start gap-4 cursor-pointer group">
+                        <input id="agree" type="checkbox" required
+                            class="mt-1 w-5 h-5 accent-red-600 cursor-pointer flex-shrink-0">
+                        <span class="text-gray-400 text-sm leading-relaxed">
+                            I confirm that all information provided is accurate. I agree to abide by the gym's rules and understand that membership approval is subject to staff confirmation. I will present a valid ID upon my first visit.
+                        </span>
+                    </label>
+
+                    <button id="submit-btn" type="submit"
+                        class="mt-8 w-full bg-red-700 hover:bg-red-800 text-white font-black py-4 rounded-lg uppercase tracking-widest transition-all shadow-lg shadow-red-900/40 disabled:opacity-60 disabled:cursor-not-allowed text-lg">
+                        Submit Application
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-gray-900 py-6 mt-auto">
+        <div class="max-w-screen-xl mx-auto px-4 text-center">
+            <p class="text-gray-600 text-xs tracking-widest uppercase">&copy; 2021 - 2026 <span class="text-white font-bold">Master Muscle</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, getDoc, setDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        const authLoading = document.getElementById('auth-loading');
+        const pageContent = document.getElementById('page-content');
+        const alertError = document.getElementById('alert-error');
+        const alertSuccess = document.getElementById('alert-success');
+        const alreadyApplied = document.getElementById('already-applied');
+        const applyForm = document.getElementById('apply-form');
+
+        let currentUser = null;
+
+        onAuthStateChanged(auth, async (user) => {
+            authLoading.classList.add('hidden');
+            if (!user) {
+                // Redirect to login, come back after
+                window.location.href = 'Login.html?redirect=MembershipApply.html';
+                return;
+            }
+            currentUser = user;
+            pageContent.classList.remove('hidden');
+            pageContent.classList.add('flex-1');
+
+            // Update nav
+            document.getElementById('nav-auth-item').classList.remove('hidden');
+            document.getElementById('nav-login-item').classList.add('hidden');
+
+            // Pre-fill from Firestore user doc
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (userDoc.exists()) {
+                const data = userDoc.data();
+
+                // Check if already applied
+                if (data.membershipStatus && data.membershipStatus !== 'none') {
+                    applyForm.classList.add('hidden');
+                    alreadyApplied.classList.remove('hidden');
+                    return;
+                }
+
+                // Pre-fill fields
+                if (data.firstName) document.getElementById('firstName').value = data.firstName;
+                if (data.lastName) document.getElementById('lastName').value = data.lastName;
+                if (data.phone) document.getElementById('phone').value = data.phone;
+            }
+            // Always pre-fill email from auth
+            document.getElementById('email').value = user.email || '';
+        });
+
+        function showError(msg) {
+            alertError.textContent = msg;
+            alertError.classList.remove('hidden');
+            alertSuccess.classList.add('hidden');
+            alertError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function showSuccess(msg) {
+            alertSuccess.textContent = msg;
+            alertSuccess.classList.remove('hidden');
+            alertError.classList.add('hidden');
+        }
+
+        applyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const planInput = document.querySelector('input[name="plan"]:checked');
+            if (!planInput) {
+                document.getElementById('plan-error').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('plan-error').classList.add('hidden');
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const dob = document.getElementById('dob').value;
+            const sex = document.getElementById('sex').value;
+            const address = document.getElementById('address').value.trim();
+            const emergency = document.getElementById('emergency').value.trim();
+            const health = document.getElementById('health').value.trim();
+            const agree = document.getElementById('agree').checked;
+
+            if (!agree) return showError('Please accept the agreement to continue.');
+            if (!firstName || !lastName || !email || !phone || !dob || !sex || !address) {
+                return showError('Please fill in all required fields.');
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting…';
+
+            try {
+                const appRef = doc(db, 'membershipApplications', currentUser.uid);
+                await setDoc(appRef, {
+                    uid: currentUser.uid,
+                    firstName,
+                    lastName,
+                    email,
+                    phone,
+                    dob,
+                    sex,
+                    address,
+                    emergencyContact: emergency,
+                    healthNotes: health,
+                    plan: planInput.value,
+                    status: 'pending',   // pending | approved | rejected
+                    submittedAt: serverTimestamp()
+                });
+
+                // Update the user doc status to 'pending'
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    membershipStatus: 'pending',
+                    appliedPlan: planInput.value
+                }, { merge: true });
+
+                applyForm.classList.add('hidden');
+                showSuccess('✅ Application submitted! Our staff will confirm your membership within 24 hours. Check your Dashboard for updates.');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                console.error(err);
+                showError('Something went wrong. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Submit Application';
+            }
+        });
+
+        // Highlight plan cards on click (fallback for browsers without :has())
+        document.querySelectorAll('input[name="plan"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                document.querySelectorAll('.plan-card').forEach(c => {
+                    c.classList.remove('border-red-600', 'bg-red-900/10');
+                    c.classList.add('border-gray-700');
+                });
+                radio.closest('.plan-card').classList.remove('border-gray-700');
+                radio.closest('.plan-card').classList.add('border-red-600', 'bg-red-900/10');
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -9,9 +9,73 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* ── Cursor glow ── */
+        #cursor-glow {
+            pointer-events: none;
+            position: fixed;
+            width: 340px; height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220,38,38,0.12) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: left 0.08s linear, top 0.08s linear;
+            z-index: 9999;
+        }
+
+        /* ── Pricing card lift + glow ── */
+        .price-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            will-change: transform;
+        }
+        .price-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 24px 60px rgba(220,38,38,0.22);
+        }
+
+        /* ── Facility image card — enhanced overlay ── */
+        .facility-card .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .facility-card:hover .overlay { opacity: 1; }
+        .facility-card .overlay-text {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 1rem 1.25rem;
+            transform: translateY(10px);
+            transition: transform 0.35s ease;
+            opacity: 0;
+        }
+        .facility-card:hover .overlay-text {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ── Nav underline slide ── */
+        nav ul li a:not(.bg-red-700) { position: relative; }
+        nav ul li a:not(.bg-red-700)::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 2px; background: #ef4444;
+            transition: width 0.25s ease;
+        }
+        nav ul li a:not(.bg-red-700):hover::after { width: 100%; }
+
+        /* ── Ripple ── */
+        .ripple-btn { position: relative; overflow: hidden; }
+        .ripple-btn .ripple {
+            position: absolute; border-radius: 50%;
+            transform: scale(0); animation: ripple-anim 0.55s linear;
+            background: rgba(255,255,255,0.3); pointer-events: none;
+        }
+        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+    </style>
 </head>
 
 <body class="bg-black font-sans antialiased">
+    <div id="cursor-glow"></div>
 
     <nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
         <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl px-4 py-5 relative">
@@ -30,18 +94,27 @@
             </button>
 
             <div class="hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 lg:static lg:block lg:w-auto lg:border-none lg:bg-transparent z-50 shadow-2xl" id="mobile-menu">
-                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:space-x-10 lg:items-center">
+                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:gap-x-6 lg:items-center">
                     <li>
                         <a href="Homepage.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Home</a>
                     </li>
                     <li>
-                        <a href="Services.html" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 pb-1 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Services</a>
+                        <a href="Services.html" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Services</a>
                     </li>
                     <li>
                         <a href="About.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">About</a>
                     </li>
                     <li>
                         <a href="Contacts.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Contacts</a>
+                    </li>
+                    <li id="nav-dashboard-item" class="hidden">
+                        <a href="Dashboard.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Dashboard</a>
+                    </li>
+                    <li id="nav-logout-item" class="hidden">
+                        <button id="nav-logout-btn" class="block py-3 text-gray-400 hover:text-white transition-colors lg:py-0 text-left font-medium">Sign Out</button>
+                    </li>
+                    <li id="nav-login-item">
+                        <a href="Login.html" class="block py-3 lg:py-2 text-white bg-red-700 hover:bg-red-800 font-black uppercase tracking-widest text-xs px-5 rounded-lg transition-all">Login</a>
                     </li>
                 </ul>
             </div>
@@ -56,13 +129,13 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div data-aos="fade-up" data-aos-delay="100" class="bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between hover:border-red-700 transition-all group">
+            <div data-aos="fade-up" data-aos-delay="100" class="price-card bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between group">
                 <div>
                     <div class="flex justify-between items-start mb-4">
                         <h3 class="text-white text-xl font-black uppercase">Walk-In</h3>
                         <i class="fa-solid fa-bolt text-red-700 text-xl"></i>
                     </div>
-                    <p class="text-4xl font-black text-white mb-2">₱60</p>
+                    <p class="text-4xl font-black text-white mb-2 price-num" data-val="60">₱60</p>
                     <p class="text-red-700 text-[10px] font-black uppercase mb-6 tracking-widest">*Single Entry Only</p>
                     <ul class="text-gray-200 space-y-3 mb-8 text-sm font-bold">
                         <li><i class="fa-solid fa-check text-red-600 mr-2"></i> Full Equipment Access</li>
@@ -73,7 +146,7 @@
                 <a href="Contacts.html" class="block text-center border border-gray-600 text-white py-3 rounded-lg font-black uppercase text-xs group-hover:bg-white group-hover:text-black transition-all">Visit Gym</a>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="200" class="bg-zinc-900 border-2 border-red-700 p-6 rounded-2xl flex flex-col justify-between relative shadow-2xl transform lg:scale-105 z-10">
+            <div data-aos="fade-up" data-aos-delay="200" class="price-card bg-zinc-900 border-2 border-red-700 p-6 rounded-2xl flex flex-col justify-between relative shadow-2xl lg:scale-105 z-10">
                 <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-700 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Most Popular</span>
                 <div>
                     <h3 class="text-white text-xl font-black uppercase mb-6 text-center">Monthly</h3>
@@ -93,10 +166,10 @@
                         <li><i class="fa-solid fa-check text-red-600 mr-2"></i> 7 Days Access</li>
                     </ul>
                 </div>
-                <a href="Contacts.html" class="block text-center bg-red-700 text-white py-3 rounded-lg font-black uppercase text-xs tracking-widest hover:bg-red-800 transition-all shadow-lg shadow-red-900/40">Join Now</a>
+                <a href="MembershipApply.html" class="block text-center bg-red-700 text-white py-3 rounded-lg font-black uppercase text-xs tracking-widest hover:bg-red-800 transition-all shadow-lg shadow-red-900/40">Join Now</a>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="300" class="bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between hover:border-red-700 transition-all group">
+            <div data-aos="fade-up" data-aos-delay="300" class="price-card bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between group">
                 <div>
                     <h3 class="text-white text-xl font-black uppercase mb-6 text-center">Yearly Sub</h3>
                     <div class="space-y-4 mb-6">
@@ -118,13 +191,13 @@
                 <a href="Contacts.html" class="block text-center border border-gray-600 text-white py-3 rounded-lg font-black uppercase text-xs group-hover:bg-white group-hover:text-black transition-all">Go Yearly</a>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="400" class="bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between hover:border-red-700 transition-all group">
+            <div data-aos="fade-up" data-aos-delay="400" class="price-card bg-zinc-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between group">
                 <div>
                     <div class="flex justify-between items-start mb-4">
                         <h3 class="text-white text-xl font-black uppercase">Coaching</h3>
                         <i class="fa-solid fa-dumbbell text-red-700 text-xl"></i>
                     </div>
-                    <p class="text-4xl font-black text-white mb-1">₱1,000</p>
+                    <p class="text-4xl font-black text-white mb-1 price-num" data-val="1000">₱1,000</p>
                     <p class="text-red-700 text-[10px] font-black uppercase mb-6 tracking-widest">6 Sessions with Trainer</p>
                     <ul class="text-gray-200 space-y-3 mb-8 text-sm font-bold">
                         <li><i class="fa-solid fa-check text-red-600 mr-2"></i> One to one instruction</li>
@@ -132,7 +205,7 @@
                         <li><i class="fa-solid fa-check text-red-600 mr-2"></i> Personalized work plan</li>
                     </ul>
                 </div>
-                <a href="Contacts.html" class="block text-center border border-gray-600 text-white py-3 rounded-lg font-black uppercase text-xs group-hover:bg-white group-hover:text-black transition-all">Inquire</a>
+                <a href="Contacts.html" class="ripple-btn block text-center border border-gray-600 text-white py-3 rounded-lg font-black uppercase text-xs group-hover:bg-white group-hover:text-black transition-all">Inquire</a>
             </div>
         </div>
 
@@ -149,10 +222,13 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             
-            <div data-aos="fade-up" data-aos-delay="100" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <!-- facility cards — now with hover overlay -->
+            <div data-aos="fade-up" data-aos-delay="100" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/8.webp" alt="Treadmills" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Chest · Safety</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Supported & Unsupported Benchpress</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Pump your Chest out with our state-of-the-art bench press machines.</p>
@@ -163,10 +239,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="200" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="200" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/9.webp" alt="Dumbbells" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Back</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Lat Pull-Down Machine</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Get a Demonic Back Like Yujiro Hanma with our state-of-the-art lat pull-down machine.</p>
@@ -176,10 +254,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="300" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="300" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/10.webp" alt="Machines" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Legs</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Leg Presses</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Make Those Legs Shake with our state-of-the-art leg press machines.</p>
@@ -189,10 +269,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="100" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="100" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/11.webp" alt="Power Racks" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Chest · Modularity</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Weighted Benchpress</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Build Chest Strength with our heavy-duty bench press machines.</p>
@@ -203,10 +285,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="200" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="200" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/12.webp" alt="Turf Area" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Friendly · Emotional Support</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Local Cat</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Have a Break and Relax by Petting Our Friendly and Well Behaved Nekos</p>
@@ -217,10 +301,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="300" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="300" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/13.webp" alt="Kettlebells" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Variety · Strength</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Dumbbell Corner</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Wide assortment of dumbbells for all fitness levels and training goals.</p>
@@ -231,10 +317,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="100" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="100" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/14.webp" alt="Cable Machines" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Chest · #Iniwan</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Chest Press</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Feel DePressure on that chest and relapse behind the gym's own sound system</p>
@@ -245,10 +333,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="200" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="200" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/15.webp" alt="Boxing Station" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Variety · Cable</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Cable Machines</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Versatile cable machines for a wide range of exercises targeting different muscle groups.</p>
@@ -259,10 +349,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="300" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="300" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/16.webp" alt="Recovery Zone" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Mobility · Stretch</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Hip Abductor</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Spread those legs and improve your hip mobility with our dedicated abductor machine.</p>
@@ -272,10 +364,12 @@
                     </div>
                 </div>
             </div>
-            <div data-aos="fade-up" data-aos-delay="100" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="100" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/17.webp" alt="Cable Machines" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Cardio · Endurance</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Stationary Bike</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Get your heart rate up and build endurance with our high-quality stationary bikes.</p>
@@ -286,10 +380,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="200" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="200" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/18.webp" alt="Boxing Station" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">View · Relaxation</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Balcony View</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Take a break and relax while enjoying the view from our balcony.</p>
@@ -300,10 +396,12 @@
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="300" class="group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800">
+            <div data-aos="fade-up" data-aos-delay="300" class="facility-card group relative overflow-hidden rounded-2xl bg-zinc-900 border border-gray-800 hover:border-red-700 transition-colors duration-300">
                 <div class="aspect-square w-full bg-zinc-800 overflow-hidden">
                     <img src="../images/19.webp" alt="Recovery Zone" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-500">
                 </div>
+                <div class="overlay"></div>
+                <div class="overlay-text text-white"><p class="font-black text-sm uppercase">Core · Strength</p></div>
                 <div class="p-6">
                     <h3 class="text-white text-xl md:text-2xl font-black uppercase italic mb-2">Abs Corner</h3>
                     <p class="text-gray-400 text-sm font-medium leading-relaxed">Focus on your core with our dedicated abdominal training area.</p>
@@ -331,10 +429,62 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({
-            duration: 800,
-            once: true,
-            offset: 50
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        /* ── Cursor glow ── */
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', e => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top  = e.clientY + 'px';
+        });
+
+        /* ── Ripple on CTA buttons ── */
+        document.querySelectorAll('.ripple-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const r = document.createElement('span');
+                r.classList.add('ripple');
+                const size = Math.max(this.clientWidth, this.clientHeight);
+                r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - this.getBoundingClientRect().left - size/2}px;top:${e.clientY - this.getBoundingClientRect().top - size/2}px`;
+                this.appendChild(r);
+                r.addEventListener('animationend', () => r.remove());
+            });
+        });
+
+        /* ── Count-up on pricing numbers when visible ── */
+        function countUp(el, target, duration) {
+            const start = performance.now();
+            function step(now) {
+                const pct = Math.min((now - start) / duration, 1);
+                el.textContent = '₱' + Math.round(pct * target);
+                if (pct < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+        const priceEls = document.querySelectorAll('.price-num');
+        const priceObs = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    countUp(el, parseInt(el.dataset.val, 10), 900);
+                    priceObs.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        priceEls.forEach(el => priceObs.observe(el));
+    </script>
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('nav-login-item').classList.add('hidden');
+                document.getElementById('nav-dashboard-item').classList.remove('hidden');
+                document.getElementById('nav-logout-item').classList.remove('hidden');
+            }
+        });
+        document.getElementById('nav-logout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.reload();
         });
     </script>
 </body>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Muscle - Register</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+</head>
+
+<body class="bg-black font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAV -->
+    <nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
+        <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl px-4 py-5 relative">
+            <a href="Homepage.html" class="flex items-center space-x-4">
+                <img src="../images/logo.webp" alt="Master Muscle Logo"
+                    class="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover border border-gray-700">
+                <span class="text-white self-center text-xl sm:text-2xl font-bold tracking-tight whitespace-nowrap">Master Muscle</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="Login.html" class="text-gray-300 hover:text-white text-sm transition-colors">Login</a>
+                <a href="Register.html" class="text-red-600 font-black tracking-widest border-b-2 border-red-600 pb-1 text-sm">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="flex-1 flex items-center justify-center px-4 py-16 relative">
+        <div class="absolute inset-0 -z-10">
+            <img src="../images/1.webp" alt="Gym background" class="h-full w-full object-cover object-center opacity-20">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/60"></div>
+        </div>
+
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-black text-white uppercase italic">Create Account</h1>
+                <p class="text-gray-400 mt-2">Join Master Muscle and start your fitness journey.</p>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alert-error" class="hidden mb-4 bg-red-900/50 border border-red-700 text-red-200 text-sm font-bold px-4 py-3 rounded-lg" role="alert"></div>
+            <div id="alert-success" class="hidden mb-4 bg-green-900/50 border border-green-700 text-green-200 text-sm font-bold px-4 py-3 rounded-lg" role="alert"></div>
+
+            <!-- Register Card -->
+            <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-8 shadow-2xl">
+                <form id="register-form" class="space-y-5" novalidate>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">First Name</label>
+                            <input id="firstName" type="text" placeholder="Juan" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Last Name</label>
+                            <input id="lastName" type="text" placeholder="Dela Cruz" required
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Email</label>
+                        <input id="email" type="email" placeholder="your@email.com" required
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Phone Number</label>
+                        <input id="phone" type="tel" placeholder="09xxxxxxxxx"
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Password</label>
+                        <input id="password" type="password" placeholder="Minimum 6 characters" required
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Confirm Password</label>
+                        <input id="confirmPassword" type="password" placeholder="Re-enter password" required
+                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    </div>
+
+                    <button id="register-btn" type="submit"
+                        class="w-full bg-red-700 hover:bg-red-800 text-white font-black py-4 rounded-lg uppercase tracking-widest transition-all shadow-lg disabled:opacity-60 disabled:cursor-not-allowed">
+                        Create Account
+                    </button>
+                </form>
+
+                <p class="text-center text-gray-500 text-sm mt-6">
+                    Already have an account?
+                    <a href="Login.html" class="text-red-500 font-bold hover:underline ml-1">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-gray-900 py-6">
+        <div class="max-w-screen-xl mx-auto px-4 text-center">
+            <p class="text-gray-600 text-xs tracking-widest uppercase">&copy; 2021 - 2026 <span class="text-white font-bold">Master Muscle</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { createUserWithEmailAndPassword, updateProfile, onAuthStateChanged }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, setDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // If already logged in, skip to dashboard
+        onAuthStateChanged(auth, (user) => {
+            if (user) window.location.href = 'Dashboard.html';
+        });
+
+        const alertError = document.getElementById('alert-error');
+        const alertSuccess = document.getElementById('alert-success');
+
+        function showError(msg) {
+            alertError.textContent = msg;
+            alertError.classList.remove('hidden');
+            alertSuccess.classList.add('hidden');
+        }
+        function showSuccess(msg) {
+            alertSuccess.textContent = msg;
+            alertSuccess.classList.remove('hidden');
+            alertError.classList.add('hidden');
+        }
+        function clearAlerts() {
+            alertError.classList.add('hidden');
+            alertSuccess.classList.add('hidden');
+        }
+
+        function friendlyError(code) {
+            const map = {
+                'auth/email-already-in-use': 'An account with that email already exists.',
+                'auth/invalid-email': 'Please enter a valid email address.',
+                'auth/weak-password': 'Password must be at least 6 characters.',
+            };
+            return map[code] || 'Registration failed. Please try again.';
+        }
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAlerts();
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!firstName || !lastName) return showError('Please enter your full name.');
+            if (password !== confirmPassword) return showError('Passwords do not match.');
+            if (password.length < 6) return showError('Password must be at least 6 characters.');
+
+            const btn = document.getElementById('register-btn');
+            btn.disabled = true;
+            btn.textContent = 'Creating Account…';
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Update Firebase Auth display name
+                await updateProfile(user, { displayName: `${firstName} ${lastName}` });
+
+                // Create Firestore user document
+                await setDoc(doc(db, 'users', user.uid), {
+                    firstName,
+                    lastName,
+                    email,
+                    phone: phone || '',
+                    role: 'member',
+                    membershipStatus: 'none',   // none | pending | active | expired
+                    createdAt: serverTimestamp()
+                });
+
+                showSuccess('Account created! Redirecting to your dashboard…');
+                setTimeout(() => window.location.href = 'Dashboard.html', 1500);
+            } catch (err) {
+                showError(friendlyError(err.code));
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+
+</html>

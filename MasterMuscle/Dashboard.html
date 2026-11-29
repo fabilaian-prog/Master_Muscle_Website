@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Muscle - Dashboard</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body class="bg-black font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAV -->
+    <nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
+        <div class="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl px-4 py-5 relative">
+            <a href="Homepage.html" class="flex items-center space-x-4">
+                <img src="../images/logo.webp" alt="Master Muscle Logo"
+                    class="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover border border-gray-700">
+                <span class="text-white self-center text-xl sm:text-2xl font-bold tracking-tight whitespace-nowrap">Master Muscle</span>
+            </a>
+
+            <button data-collapse-toggle="mobile-menu" type="button"
+                class="inline-flex items-center p-2 text-gray-400 rounded-lg lg:hidden hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-700" aria-controls="mobile-menu" aria-expanded="false">
+                <span class="sr-only">Open main menu</span>
+                <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3 5h14a1 1 0 110 2H3a1 1 0 110-2zm0 4h14a1 1 0 110 2H3a1 1 0 110-2zm0 4h14a1 1 0 110 2H3a1 1 0 110-2z" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+
+            <div class="hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md border-b border-gray-800 lg:static lg:block lg:w-auto lg:border-none lg:bg-transparent z-50 shadow-2xl" id="mobile-menu">
+                <ul class="flex flex-col p-6 lg:p-0 mt-0 font-medium lg:flex-row lg:gap-x-6 lg:items-center">
+                    <li><a href="Homepage.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Home</a></li>
+                    <li><a href="Services.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Services</a></li>
+                    <li><a href="About.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">About</a></li>
+                    <li><a href="Contacts.html" class="block py-3 text-gray-300 hover:text-white transition-colors lg:py-0">Contacts</a></li>
+                    <li>
+                        <a href="Dashboard.html" class="block py-3 lg:py-0 text-red-600 font-black tracking-widest border-b-2 border-red-600 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]">Dashboard</a>
+                    </li>
+                    <li>
+                        <button id="logout-btn" class="block py-3 text-gray-400 hover:text-white transition-colors lg:py-0 text-left font-medium">
+                            <i class="fa-solid fa-right-from-bracket mr-1 text-sm"></i> Sign Out
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading gate -->
+    <div id="auth-loading" class="flex-1 flex items-center justify-center">
+        <p class="text-gray-500 uppercase tracking-widest text-sm animate-pulse">Loading dashboard…</p>
+    </div>
+
+    <!-- Dashboard content — rendered by JS -->
+    <main id="dashboard-content" class="hidden flex-1 max-w-screen-xl mx-auto w-full px-4 py-12">
+
+        <!-- Welcome header -->
+        <div class="mb-10">
+            <h1 class="text-4xl font-black text-white uppercase italic">My Dashboard</h1>
+            <p id="welcome-name" class="text-gray-400 mt-1 text-lg"></p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Left column: Status cards -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Membership Status Card -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-7">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="bg-red-700/20 p-3 rounded-xl">
+                            <i class="fa-solid fa-id-card text-red-500 text-xl"></i>
+                        </div>
+                        <h2 class="text-white font-black uppercase tracking-widest text-lg">Membership Status</h2>
+                    </div>
+                    <div id="membership-block">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Account Details Card -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-7">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="bg-red-700/20 p-3 rounded-xl">
+                            <i class="fa-solid fa-user text-red-500 text-xl"></i>
+                        </div>
+                        <h2 class="text-white font-black uppercase tracking-widest text-lg">Account Details</h2>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Full Name</dt>
+                            <dd id="detail-name" class="text-white font-bold">—</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Email</dt>
+                            <dd id="detail-email" class="text-white font-bold break-all">—</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Phone</dt>
+                            <dd id="detail-phone" class="text-white font-bold">—</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Member Since</dt>
+                            <dd id="detail-since" class="text-white font-bold">—</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Application Details Card (shown only when applied) -->
+                <div id="application-card" class="hidden bg-zinc-900 border border-gray-800 rounded-2xl p-7">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="bg-red-700/20 p-3 rounded-xl">
+                            <i class="fa-solid fa-file-lines text-red-500 text-xl"></i>
+                        </div>
+                        <h2 class="text-white font-black uppercase tracking-widest text-lg">Application Details</h2>
+                    </div>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Plan Selected</dt>
+                            <dd id="app-plan" class="text-white font-bold">—</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Submitted</dt>
+                            <dd id="app-submitted" class="text-white font-bold">—</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Status</dt>
+                            <dd id="app-status" class="font-black uppercase">—</dd>
+                        </div>
+                    </dl>
+                </div>
+
+            </div>
+
+            <!-- Right column: Quick actions -->
+            <div class="space-y-5">
+                <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-6">
+                    <h3 class="text-white font-black uppercase tracking-widest text-sm mb-5">Quick Actions</h3>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="MembershipApply.html"
+                                class="flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-clipboard-list text-red-500 w-5 text-center"></i>
+                                Apply for Membership
+                            </a>
+                        </li>
+                        <li>
+                            <a href="Services.html"
+                                class="flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-dumbbell text-red-500 w-5 text-center"></i>
+                                View Services &amp; Rates
+                            </a>
+                        </li>
+                        <li>
+                            <a href="Contacts.html"
+                                class="flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-phone text-red-500 w-5 text-center"></i>
+                                Contact the Gym
+                            </a>
+                        </li>
+                        <li>
+                            <button id="logout-btn-side"
+                                class="w-full flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-red-900/40 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-right-from-bracket text-red-500 w-5 text-center"></i>
+                                Sign Out
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Gym hours reminder -->
+                <div class="bg-red-700 rounded-2xl p-6 text-white">
+                    <p class="font-black uppercase tracking-widest text-xs mb-1 opacity-80">Gym Hours</p>
+                    <p class="text-4xl font-black uppercase italic leading-none">6AM – 7PM</p>
+                    <p class="text-red-200 text-xs font-bold uppercase tracking-widest mt-1">Monday through Sunday</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-black border-t border-gray-900 py-6 mt-auto">
+        <div class="max-w-screen-xl mx-auto px-4 text-center">
+            <p class="text-gray-600 text-xs tracking-widest uppercase">&copy; 2021 - 2026 <span class="text-white font-bold">Master Muscle</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const authLoading = document.getElementById('auth-loading');
+        const dashContent = document.getElementById('dashboard-content');
+
+        onAuthStateChanged(auth, async (user) => {
+            authLoading.classList.add('hidden');
+            if (!user) {
+                window.location.href = 'Login.html';
+                return;
+            }
+
+            dashContent.classList.remove('hidden');
+
+            // Welcome text
+            const displayName = user.displayName || user.email;
+            document.getElementById('welcome-name').textContent = `Welcome back, ${displayName}`;
+
+            // Fetch Firestore user doc
+            let userData = {};
+            const userSnap = await getDoc(doc(db, 'users', user.uid));
+            if (userSnap.exists()) userData = userSnap.data();
+
+            // Account details
+            const fullName = userData.firstName
+                ? `${userData.firstName} ${userData.lastName}`
+                : (user.displayName || '—');
+            document.getElementById('detail-name').textContent = fullName;
+            document.getElementById('detail-email').textContent = user.email || '—';
+            document.getElementById('detail-phone').textContent = userData.phone || '—';
+            if (userData.createdAt?.toDate) {
+                document.getElementById('detail-since').textContent =
+                    userData.createdAt.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+            }
+
+            // Membership status block
+            const status = userData.membershipStatus || 'none';
+            const membershipBlock = document.getElementById('membership-block');
+
+            const statusConfig = {
+                none: {
+                    badge: 'bg-gray-700 text-gray-300',
+                    icon: 'fa-circle-xmark',
+                    label: 'No Membership',
+                    description: 'You have not applied for a membership yet.',
+                    cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Apply for Membership →</a>`
+                },
+                pending: {
+                    badge: 'bg-yellow-800/50 text-yellow-300',
+                    icon: 'fa-clock',
+                    label: 'Application Pending',
+                    description: 'Your membership application is under review. Our staff will confirm within 24 hours.',
+                    cta: ''
+                },
+                active: {
+                    badge: 'bg-green-800/50 text-green-300',
+                    icon: 'fa-circle-check',
+                    label: 'Active Member',
+                    description: 'Your membership is active. See you at the gym!',
+                    cta: ''
+                },
+                expired: {
+                    badge: 'bg-red-900/50 text-red-300',
+                    icon: 'fa-triangle-exclamation',
+                    label: 'Membership Expired',
+                    description: 'Your membership has expired. Renew by visiting the gym or applying again.',
+                    cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Renew Membership →</a>`
+                }
+            };
+
+            const cfg = statusConfig[status] || statusConfig['none'];
+            membershipBlock.innerHTML = `
+                <div class="flex items-center gap-3 mb-3">
+                    <i class="fa-solid ${cfg.icon} text-2xl ${cfg.badge.split(' ')[1]}"></i>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest ${cfg.badge}">${cfg.label}</span>
+                </div>
+                <p class="text-gray-400 text-sm">${cfg.description}</p>
+                ${cfg.cta}
+            `;
+
+            // If there's an application, show the details card
+            if (status !== 'none') {
+                const appSnap = await getDoc(doc(db, 'membershipApplications', user.uid));
+                if (appSnap.exists()) {
+                    const app = appSnap.data();
+                    document.getElementById('application-card').classList.remove('hidden');
+
+                    const planLabels = {
+                        monthly_regular: 'Monthly — Regular (₱800/mo)',
+                        monthly_student: 'Monthly — Student (₱600/mo)',
+                        yearly: 'Yearly Subscription (₱500–₱400/mo)'
+                    };
+                    document.getElementById('app-plan').textContent = planLabels[app.plan] || app.plan;
+
+                    if (app.submittedAt?.toDate) {
+                        document.getElementById('app-submitted').textContent =
+                            app.submittedAt.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+                    }
+
+                    const appStatusEl = document.getElementById('app-status');
+                    const appStatusColors = { pending: 'text-yellow-400', approved: 'text-green-400', rejected: 'text-red-400' };
+                    appStatusEl.textContent = app.status || '—';
+                    appStatusEl.className = `font-black uppercase ${appStatusColors[app.status] || 'text-gray-300'}`;
+                }
+            }
+        });
+
+        // Sign-out handlers
+        async function doSignOut() {
+            await signOut(auth);
+            window.location.href = 'Homepage.html';
+        }
+        document.getElementById('logout-btn').addEventListener('click', doSignOut);
+        document.getElementById('logout-btn-side').addEventListener('click', doSignOut);
+    </script>
+</body>
+
+</html>
