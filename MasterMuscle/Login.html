@@ -107,10 +107,10 @@
         import { doc, setDoc, getDoc, serverTimestamp }
             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // If already logged in, redirect to dashboard (but not mid-Google-flow)
-        let googleFlowActive = false;
-        onAuthStateChanged(auth, (user) => {
-            if (user && !googleFlowActive) window.location.href = 'Dashboard.html';
+        // If already logged in on page load, redirect to dashboard
+        // We store the unsubscribe fn so the Google flow can pause it
+        let unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+            if (user) window.location.href = 'Dashboard.html';
         });
 
         const alertEl = document.getElementById('alert-error');
@@ -173,16 +173,20 @@
             }
         });
 
-        // Google sign-in
+        // Google sign-in — unsubscribe the auth listener first so it
+        // doesn't redirect mid-flow before saveGoogleUser finishes
         document.getElementById('google-btn').addEventListener('click', async () => {
             hideError();
-            googleFlowActive = true;
+            unsubscribeAuth();
             try {
                 const result = await signInWithPopup(auth, googleProvider);
                 await saveGoogleUser(result.user);
                 window.location.href = 'Dashboard.html';
             } catch (err) {
-                googleFlowActive = false;
+                // Re-subscribe on failure so the "already logged in" check still works
+                unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+                    if (user) window.location.href = 'Dashboard.html';
+                });
                 if (err.code !== 'auth/popup-closed-by-user') {
                     showError('Google sign-in failed. Please try again.');
                 }
