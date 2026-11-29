@@ -133,10 +133,8 @@
 
         // Save Google user to Firestore — merge so existing fields (phone, membershipStatus) are preserved
         async function saveGoogleUser(user) {
-            console.log('[MM] saveGoogleUser start, uid:', user.uid);
             const ref = doc(db, 'users', user.uid);
             const snap = await getDoc(ref);
-            console.log('[MM] doc exists?', snap.exists());
             const nameParts = (user.displayName || '').split(' ');
             const data = {
                 firstName: nameParts[0] || '',
@@ -149,9 +147,7 @@
                 data.membershipStatus = 'none';
                 data.createdAt = serverTimestamp();
             }
-            console.log('[MM] writing data:', JSON.stringify(data));
             await setDoc(ref, data, { merge: true });
-            console.log('[MM] write complete ✓');
         }
 
         // Email / Password login
@@ -164,7 +160,23 @@
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             try {
-                await signInWithEmailAndPassword(auth, email, password);
+                const result = await signInWithEmailAndPassword(auth, email, password);
+                const user = result.user;
+                // Ensure a Firestore doc exists (guards against accounts created outside Register.html)
+                const ref = doc(db, 'users', user.uid);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    const nameParts = (user.displayName || '').split(' ');
+                    await setDoc(ref, {
+                        firstName: nameParts[0] || '',
+                        lastName: nameParts.slice(1).join(' ') || '',
+                        email: user.email,
+                        phone: '',
+                        role: 'member',
+                        membershipStatus: 'none',
+                        createdAt: serverTimestamp()
+                    });
+                }
                 window.location.href = 'Dashboard.html';
             } catch (err) {
                 showError(friendlyError(err.code));

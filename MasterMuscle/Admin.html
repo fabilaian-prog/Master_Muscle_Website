@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Muscle — Admin</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <style>
+        /* ── Toast ── */
+        #toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999;
+            padding: 0.75rem 1.25rem; border-radius: 0.75rem;
+            font-weight: 700; font-size: 0.875rem;
+            opacity: 0; transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+
+        /* ── Status badge ── */
+        .badge-pending  { background: rgba(161,117,20,0.25); color: #fbbf24; }
+        .badge-approved { background: rgba(21,128,61,0.25);  color: #4ade80; }
+        .badge-rejected { background: rgba(185,28,28,0.25);  color: #f87171; }
+
+        /* ── QR dropzone ── */
+        #qr-dropzone {
+            border: 2px dashed #3f3f46;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        #qr-dropzone.dragover { border-color: #dc2626; background: rgba(220,38,38,0.05); }
+
+        /* ── Table row hover ── */
+        .app-row { transition: background 0.15s ease; }
+        .app-row:hover { background: rgba(255,255,255,0.03); }
+
+        /* ── Skeleton shimmer ── */
+        @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+        .skeleton {
+            background: linear-gradient(90deg,#27272a 25%,#3f3f46 50%,#27272a 75%);
+            background-size: 400px 100%;
+            animation: shimmer 1.4s infinite linear;
+            border-radius: 0.375rem;
+        }
+    </style>
+</head>
+<body class="bg-black font-sans antialiased min-h-screen flex flex-col text-gray-200">
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav class="bg-black border-b border-gray-800 sticky top-0 z-50">
+    <div class="flex items-center justify-between mx-auto max-w-screen-xl px-4 py-4">
+        <a href="Homepage.html" class="flex items-center gap-3">
+            <img src="../images/logo.webp" class="h-10 w-10 rounded-full border border-gray-700 object-cover" alt="Logo">
+            <span class="text-white font-black text-lg tracking-tight">Master Muscle</span>
+            <span class="bg-red-700 text-white text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded ml-1">Admin</span>
+        </a>
+        <button id="logout-btn" class="flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-white transition-colors">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Sign Out</span>
+        </button>
+    </div>
+</nav>
+
+<!-- Auth gate -->
+<div id="auth-loading" class="flex-1 flex items-center justify-center">
+    <p class="text-gray-500 uppercase tracking-widest text-sm animate-pulse">Verifying access…</p>
+</div>
+
+<!-- Access denied -->
+<div id="access-denied" class="hidden flex-1 flex flex-col items-center justify-center gap-4 px-4 text-center">
+    <i class="fa-solid fa-lock text-red-700 text-5xl"></i>
+    <h2 class="text-2xl font-black text-white uppercase">Access Denied</h2>
+    <p class="text-gray-400 text-sm max-w-sm">Your account does not have admin privileges. Contact the gym owner to be granted access.</p>
+    <a href="Homepage.html" class="mt-2 bg-red-700 hover:bg-red-800 text-white font-black text-sm px-6 py-3 rounded-lg uppercase tracking-widest transition-all">Go Home</a>
+</div>
+
+<!-- Admin content -->
+<main id="admin-content" class="hidden flex-1 max-w-screen-xl mx-auto w-full px-4 py-8 space-y-8">
+
+    <!-- Page header -->
+    <div>
+        <h1 class="text-3xl font-black text-white uppercase italic">Admin Panel</h1>
+        <p class="text-gray-500 text-sm mt-1">Manage membership applications and gym settings.</p>
+    </div>
+
+    <!-- ── Stats row ── -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5">
+            <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-1">Pending</p>
+            <p id="stat-pending" class="text-3xl font-black text-yellow-400">—</p>
+        </div>
+        <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5">
+            <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-1">Approved</p>
+            <p id="stat-approved" class="text-3xl font-black text-green-400">—</p>
+        </div>
+        <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5">
+            <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-1">Rejected</p>
+            <p id="stat-rejected" class="text-3xl font-black text-red-400">—</p>
+        </div>
+        <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-5">
+            <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-1">Total</p>
+            <p id="stat-total" class="text-3xl font-black text-white">—</p>
+        </div>
+    </div>
+
+    <!-- ── QR Code Manager ── -->
+    <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="bg-red-700/20 p-3 rounded-xl">
+                <i class="fa-solid fa-qrcode text-red-500 text-xl"></i>
+            </div>
+            <div>
+                <h2 class="text-white font-black uppercase tracking-widest text-lg">Payment QR Code</h2>
+                <p class="text-gray-500 text-xs mt-0.5">Upload your GCash / payment QR here. It will be shown to members when they apply.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
+            <!-- Current QR preview -->
+            <div>
+                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Current QR</p>
+                <div id="qr-preview-wrap" class="w-full max-w-xs aspect-square bg-zinc-800 rounded-xl overflow-hidden border border-gray-700 flex items-center justify-center">
+                    <div id="qr-skeleton" class="skeleton w-full h-full"></div>
+                    <img id="qr-preview" src="" alt="QR Code" class="hidden w-full h-full object-contain p-4">
+                    <p id="qr-empty" class="hidden text-gray-600 text-sm font-bold text-center px-4">No QR uploaded yet.</p>
+                </div>
+                <p id="qr-label" class="text-gray-500 text-xs mt-2 italic"></p>
+            </div>
+
+            <!-- Upload -->
+            <div>
+                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Upload New QR</p>
+                <div id="qr-dropzone" class="rounded-xl p-8 flex flex-col items-center gap-3 cursor-pointer text-center" onclick="document.getElementById('qr-file').click()">
+                    <i class="fa-solid fa-cloud-arrow-up text-gray-500 text-3xl"></i>
+                    <p class="text-gray-400 text-sm font-bold">Click or drag & drop an image</p>
+                    <p class="text-gray-600 text-xs">PNG, JPG, WEBP — max 2 MB</p>
+                    <input id="qr-file" type="file" accept="image/*" class="hidden">
+                </div>
+
+                <div id="qr-new-preview-wrap" class="hidden mt-4">
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Preview</p>
+                    <img id="qr-new-preview" src="" alt="" class="w-32 h-32 object-contain rounded-lg border border-gray-700 bg-zinc-800 p-2">
+                </div>
+
+                <button id="qr-save-btn" class="hidden mt-4 bg-red-700 hover:bg-red-800 text-white font-black text-sm px-6 py-3 rounded-lg uppercase tracking-widest transition-all w-full">
+                    Save QR Code
+                </button>
+                <p id="qr-feedback" class="hidden text-xs font-bold mt-2"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Applications ── -->
+    <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-red-700/20 p-3 rounded-xl">
+                    <i class="fa-solid fa-clipboard-list text-red-500 text-xl"></i>
+                </div>
+                <h2 class="text-white font-black uppercase tracking-widest text-lg">Applications</h2>
+            </div>
+            <!-- Filter tabs -->
+            <div class="flex gap-2 flex-wrap">
+                <button class="filter-btn active-filter text-xs font-black uppercase px-4 py-2 rounded-lg transition-all" data-filter="all">All</button>
+                <button class="filter-btn text-xs font-black uppercase px-4 py-2 rounded-lg transition-all" data-filter="pending">Pending</button>
+                <button class="filter-btn text-xs font-black uppercase px-4 py-2 rounded-lg transition-all" data-filter="approved">Approved</button>
+                <button class="filter-btn text-xs font-black uppercase px-4 py-2 rounded-lg transition-all" data-filter="rejected">Rejected</button>
+            </div>
+        </div>
+
+        <!-- Loading skeleton -->
+        <div id="apps-loading" class="space-y-3">
+            <div class="skeleton h-14 w-full rounded-xl"></div>
+            <div class="skeleton h-14 w-full rounded-xl"></div>
+            <div class="skeleton h-14 w-full rounded-xl"></div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="apps-empty" class="hidden text-center py-12">
+            <i class="fa-solid fa-inbox text-gray-700 text-4xl mb-3"></i>
+            <p class="text-gray-500 font-bold uppercase tracking-widest text-sm">No applications found</p>
+        </div>
+
+        <!-- Applications table (desktop) / cards (mobile) -->
+        <div id="apps-list" class="hidden">
+            <!-- Desktop table -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-gray-500 text-xs uppercase tracking-widest border-b border-gray-800">
+                            <th class="text-left pb-3 pr-4 font-bold">Applicant</th>
+                            <th class="text-left pb-3 pr-4 font-bold">Plan</th>
+                            <th class="text-left pb-3 pr-4 font-bold">Submitted</th>
+                            <th class="text-left pb-3 pr-4 font-bold">Status</th>
+                            <th class="text-left pb-3 font-bold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="apps-table-body" class="divide-y divide-gray-800/50"></tbody>
+                </table>
+            </div>
+            <!-- Mobile cards -->
+            <div id="apps-cards" class="md:hidden space-y-3"></div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ── Application detail modal ── -->
+<div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="modal-overlay"></div>
+    <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+            <h3 class="text-white font-black uppercase tracking-widest text-base">Application Details</h3>
+            <button id="modal-close" class="text-gray-500 hover:text-white transition-colors p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div id="modal-body" class="px-6 py-5 space-y-4 text-sm"></div>
+        <div class="flex gap-3 px-6 py-4 border-t border-gray-800" id="modal-actions"></div>
+    </div>
+</div>
+
+<footer class="bg-black border-t border-gray-900 py-6 mt-auto">
+    <div class="max-w-screen-xl mx-auto px-4 text-center">
+        <p class="text-gray-700 text-xs tracking-widest uppercase">&copy; 2021–2026 Master Muscle — Admin</p>
+    </div>
+</footer>
+
+<script type="module">
+import { auth, db } from './firebase-config.js';
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection, getDocs, doc, getDoc, updateDoc, setDoc, orderBy, query
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ─── Helpers ─── */
+function toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = type === 'ok'
+        ? 'show bg-green-900 border border-green-700 text-green-200'
+        : 'show bg-red-900 border border-red-700 text-red-200';
+    el.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;padding:0.75rem 1.25rem;border-radius:0.75rem;font-weight:700;font-size:0.875rem;opacity:1;transform:translateY(0);transition:opacity 0.25s ease,transform 0.25s ease';
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; }, 3000);
+}
+
+function planLabel(p) {
+    return { monthly_regular: 'Monthly — Regular', monthly_student: 'Monthly — Student', yearly: 'Yearly' }[p] || p;
+}
+
+function statusBadge(s) {
+    const map = { pending: 'badge-pending', approved: 'badge-approved', rejected: 'badge-rejected' };
+    return `<span class="inline-block px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-widest ${map[s] || ''}">${s}</span>`;
+}
+
+function fmt(ts) {
+    if (!ts?.toDate) return '—';
+    return ts.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+/* ─── Filter tabs ─── */
+let allApps = [];
+let activeFilter = 'all';
+
+function applyFilter() {
+    const filtered = activeFilter === 'all' ? allApps : allApps.filter(a => a.status === activeFilter);
+    renderApps(filtered);
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('active-filter', 'bg-red-700', 'text-white');
+            b.classList.add('text-gray-400', 'hover:text-white', 'hover:bg-zinc-800');
+        });
+        btn.classList.add('active-filter', 'bg-red-700', 'text-white');
+        btn.classList.remove('text-gray-400', 'hover:text-white', 'hover:bg-zinc-800');
+        activeFilter = btn.dataset.filter;
+        applyFilter();
+    });
+});
+// Set initial active style
+document.querySelector('.filter-btn[data-filter="all"]').classList.add('bg-red-700', 'text-white');
+
+/* ─── Render applications ─── */
+function renderApps(apps) {
+    const tbody = document.getElementById('apps-table-body');
+    const cards = document.getElementById('apps-cards');
+    const empty = document.getElementById('apps-empty');
+    const list = document.getElementById('apps-list');
+
+    tbody.innerHTML = '';
+    cards.innerHTML = '';
+
+    if (!apps.length) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+    list.classList.remove('hidden');
+
+    apps.forEach(app => {
+        const name = `${app.firstName || ''} ${app.lastName || ''}`.trim() || app.email;
+
+        // Desktop row
+        const tr = document.createElement('tr');
+        tr.className = 'app-row cursor-pointer';
+        tr.innerHTML = `
+            <td class="py-3 pr-4">
+                <p class="text-white font-bold">${name}</p>
+                <p class="text-gray-500 text-xs">${app.email}</p>
+            </td>
+            <td class="py-3 pr-4 text-gray-300 font-bold">${planLabel(app.plan)}</td>
+            <td class="py-3 pr-4 text-gray-400">${fmt(app.submittedAt)}</td>
+            <td class="py-3 pr-4">${statusBadge(app.status)}</td>
+            <td class="py-3">
+                <button class="view-btn text-xs font-black text-red-500 hover:text-red-400 uppercase tracking-widest transition-colors" data-uid="${app.uid}">View →</button>
+            </td>`;
+        tbody.appendChild(tr);
+
+        // Mobile card
+        const card = document.createElement('div');
+        card.className = 'bg-zinc-800/60 border border-gray-700 rounded-xl p-4 flex items-center justify-between gap-4';
+        card.innerHTML = `
+            <div class="min-w-0">
+                <p class="text-white font-bold truncate">${name}</p>
+                <p class="text-gray-500 text-xs truncate">${planLabel(app.plan)} · ${fmt(app.submittedAt)}</p>
+                <div class="mt-1">${statusBadge(app.status)}</div>
+            </div>
+            <button class="view-btn flex-shrink-0 text-xs font-black text-red-500 hover:text-red-400 uppercase tracking-widest transition-colors" data-uid="${app.uid}">View →</button>`;
+        cards.appendChild(card);
+    });
+
+    // Wire view buttons
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.uid));
+    });
+}
+
+/* ─── Modal ─── */
+function openModal(uid) {
+    const app = allApps.find(a => a.uid === uid);
+    if (!app) return;
+
+    const name = `${app.firstName || ''} ${app.lastName || ''}`.trim() || app.email;
+    const fields = [
+        ['Full Name', name],
+        ['Email', app.email],
+        ['Phone', app.phone || '—'],
+        ['Plan', planLabel(app.plan)],
+        ['Date of Birth', app.dob || '—'],
+        ['Sex', app.sex || '—'],
+        ['Address', app.address || '—'],
+        ['Emergency Contact', app.emergencyContact || '—'],
+        ['Health Notes', app.healthNotes || '—'],
+        ['Submitted', fmt(app.submittedAt)],
+        ['Status', app.status],
+    ];
+
+    document.getElementById('modal-body').innerHTML = fields.map(([k, v]) => `
+        <div class="flex gap-3">
+            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-36 flex-shrink-0 mt-0.5">${k}</dt>
+            <dd class="text-white font-bold flex-1 break-words">${k === 'Status' ? statusBadge(v) : (v || '—')}</dd>
+        </div>`).join('');
+
+    const actions = document.getElementById('modal-actions');
+    actions.innerHTML = '';
+    if (app.status === 'pending' || app.status === 'rejected') {
+        const appBtn = document.createElement('button');
+        appBtn.className = 'flex-1 bg-green-700 hover:bg-green-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+        appBtn.textContent = 'Approve';
+        appBtn.onclick = () => updateStatus(uid, 'approved');
+        actions.appendChild(appBtn);
+    }
+    if (app.status === 'pending' || app.status === 'approved') {
+        const rejBtn = document.createElement('button');
+        rejBtn.className = 'flex-1 bg-red-900/60 hover:bg-red-900 border border-red-700 text-red-300 hover:text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+        rejBtn.textContent = 'Reject';
+        rejBtn.onclick = () => updateStatus(uid, 'rejected');
+        actions.appendChild(rejBtn);
+    }
+    if (!actions.children.length) {
+        actions.innerHTML = `<p class="text-gray-500 text-xs font-bold uppercase tracking-widest">No actions available</p>`;
+    }
+
+    document.getElementById('detail-modal').classList.remove('hidden');
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', closeModal);
+function closeModal() { document.getElementById('detail-modal').classList.add('hidden'); }
+
+/* ─── Update application status ─── */
+async function updateStatus(uid, status) {
+    try {
+        await updateDoc(doc(db, 'membershipApplications', uid), { status });
+        await updateDoc(doc(db, 'users', uid), {
+            membershipStatus: status === 'approved' ? 'active' : (status === 'rejected' ? 'none' : 'pending')
+        });
+        const app = allApps.find(a => a.uid === uid);
+        if (app) app.status = status;
+        // Update stats
+        updateStats();
+        applyFilter();
+        closeModal();
+        toast(status === 'approved' ? '✅ Application approved!' : '❌ Application rejected.', status === 'approved' ? 'ok' : 'err');
+    } catch (e) {
+        toast('Failed to update. Try again.', 'err');
+        console.error(e);
+    }
+}
+
+function updateStats() {
+    document.getElementById('stat-pending').textContent  = allApps.filter(a => a.status === 'pending').length;
+    document.getElementById('stat-approved').textContent = allApps.filter(a => a.status === 'approved').length;
+    document.getElementById('stat-rejected').textContent = allApps.filter(a => a.status === 'rejected').length;
+    document.getElementById('stat-total').textContent    = allApps.length;
+}
+
+/* ─── QR Code manager ─── */
+let pendingQRDataURL = null;
+
+async function loadQR() {
+    document.getElementById('qr-skeleton').classList.remove('hidden');
+    document.getElementById('qr-preview').classList.add('hidden');
+    document.getElementById('qr-empty').classList.add('hidden');
+
+    try {
+        const snap = await getDoc(doc(db, 'settings', 'paymentQR'));
+        if (snap.exists() && snap.data().dataURL) {
+            const dataURL = snap.data().dataURL;
+            const img = document.getElementById('qr-preview');
+            img.src = dataURL;
+            img.classList.remove('hidden');
+            document.getElementById('qr-skeleton').classList.add('hidden');
+            const ts = snap.data().updatedAt?.toDate?.();
+            if (ts) document.getElementById('qr-label').textContent = 'Last updated: ' + ts.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+        } else {
+            document.getElementById('qr-skeleton').classList.add('hidden');
+            document.getElementById('qr-empty').classList.remove('hidden');
+        }
+    } catch {
+        document.getElementById('qr-skeleton').classList.add('hidden');
+        document.getElementById('qr-empty').classList.remove('hidden');
+    }
+}
+
+// File picker
+document.getElementById('qr-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('Image must be under 2 MB.', 'err'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+        pendingQRDataURL = ev.target.result;
+        document.getElementById('qr-new-preview').src = pendingQRDataURL;
+        document.getElementById('qr-new-preview-wrap').classList.remove('hidden');
+        document.getElementById('qr-save-btn').classList.remove('hidden');
+        document.getElementById('qr-feedback').classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+});
+
+// Drag & drop
+const dropzone = document.getElementById('qr-dropzone');
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (!file || !file.type.startsWith('image/')) { toast('Please drop an image file.', 'err'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast('Image must be under 2 MB.', 'err'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+        pendingQRDataURL = ev.target.result;
+        document.getElementById('qr-new-preview').src = pendingQRDataURL;
+        document.getElementById('qr-new-preview-wrap').classList.remove('hidden');
+        document.getElementById('qr-save-btn').classList.remove('hidden');
+        document.getElementById('qr-feedback').classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+});
+
+// Save QR
+document.getElementById('qr-save-btn').addEventListener('click', async () => {
+    if (!pendingQRDataURL) return;
+    const btn = document.getElementById('qr-save-btn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+        await setDoc(doc(db, 'settings', 'paymentQR'), {
+            dataURL: pendingQRDataURL,
+            updatedAt: new Date()
+        });
+        await loadQR();
+        document.getElementById('qr-new-preview-wrap').classList.add('hidden');
+        btn.classList.add('hidden');
+        pendingQRDataURL = null;
+        document.getElementById('qr-file').value = '';
+        toast('✅ QR code saved!');
+    } catch (e) {
+        const fb = document.getElementById('qr-feedback');
+        fb.textContent = 'Failed to save. Try again.';
+        fb.className = 'text-xs font-bold mt-2 text-red-400';
+        fb.classList.remove('hidden');
+        toast('Failed to save QR.', 'err');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Save QR Code';
+    }
+});
+
+/* ─── Auth & init ─── */
+onAuthStateChanged(auth, async (user) => {
+    document.getElementById('auth-loading').classList.add('hidden');
+    if (!user) { window.location.href = 'Login.html'; return; }
+
+    // Check admin role
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    const isAdmin = userSnap.exists() && userSnap.data().role === 'admin';
+
+    if (!isAdmin) {
+        document.getElementById('access-denied').classList.remove('hidden');
+        return;
+    }
+
+    document.getElementById('admin-content').classList.remove('hidden');
+
+    // Load QR
+    await loadQR();
+
+    // Load all applications
+    const q = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
+    const snap = await getDocs(q);
+    allApps = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+
+    document.getElementById('apps-loading').classList.add('hidden');
+    updateStats();
+    applyFilter();
+});
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'Login.html';
+});
+</script>
+</body>
+</html>
