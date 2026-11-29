@@ -54,6 +54,22 @@
             transition: width 0.25s ease;
         }
         nav ul li a:not(.bg-red-700):not(.active-link):hover::after { width: 100%; }
+
+        /* ── Profile avatar dropdown ── */
+        #profile-dropdown {
+            display: none; position: absolute; right: 0;
+            top: calc(100% + 10px); min-width: 200px;
+            background: #18181b; border: 1px solid #3f3f46;
+            border-radius: 0.75rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            z-index: 100; overflow: hidden; animation: dropdown-in 0.18s ease;
+        }
+        #profile-dropdown.open { display: block; }
+        @keyframes dropdown-in {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        #profile-avatar { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        #profile-avatar:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(220,38,38,0.5); }
     </style>
 </head>
 
@@ -80,9 +96,29 @@
                     <li><a href="Services.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Services</a></li>
                     <li><a href="About.html" class="block py-3 px-3 active-link lg:p-0 font-bold tracking-wider">About</a></li>
                     <li><a href="Contacts.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Contacts</a></li>
-                    <li id="nav-dashboard-item" class="hidden"><a href="Dashboard.html" class="block py-3 px-3 text-gray-300 hover:text-white lg:p-0 transition">Dashboard</a></li>
-                    <li id="nav-logout-item" class="hidden"><button id="nav-logout-btn" class="block py-3 px-3 text-gray-400 hover:text-white lg:p-0 transition text-left font-medium">Sign Out</button></li>
-                    <li id="nav-login-item"><a href="Login.html" class="block py-3 lg:py-2 text-white bg-red-700 hover:bg-red-800 font-black uppercase tracking-widest text-xs px-5 rounded-lg transition-all">Login</a></li>
+                    <li class="relative" id="nav-auth-wrap">
+                        <a id="nav-login-item" href="Login.html" class="block py-3 lg:py-2 text-white bg-red-700 hover:bg-red-800 font-black uppercase tracking-widest text-xs px-5 rounded-lg transition-all">Login</a>
+                        <div id="nav-profile-wrap" class="hidden relative">
+                            <button id="profile-avatar" class="w-9 h-9 rounded-full border-2 border-red-700 overflow-hidden flex items-center justify-center bg-zinc-800 text-white font-black text-sm select-none">
+                                <img id="profile-photo" src="" alt="" class="hidden w-full h-full object-cover">
+                                <span id="profile-initials"></span>
+                            </button>
+                            <div id="profile-dropdown">
+                                <div class="px-4 py-3 border-b border-zinc-700">
+                                    <p id="dropdown-name" class="text-white font-black text-sm truncate"></p>
+                                    <p id="dropdown-email" class="text-gray-400 text-xs truncate mt-0.5"></p>
+                                </div>
+                                <a href="Dashboard.html" class="flex items-center gap-2 px-4 py-3 text-gray-300 hover:text-white hover:bg-zinc-700 text-sm font-bold transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                                    Dashboard
+                                </a>
+                                <button id="nav-logout-btn" class="w-full flex items-center gap-2 px-4 py-3 text-gray-300 hover:text-white hover:bg-zinc-700 text-sm font-bold transition-colors text-left">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -200,14 +236,18 @@
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 document.getElementById('nav-login-item').classList.add('hidden');
-                document.getElementById('nav-dashboard-item').classList.remove('hidden');
-                document.getElementById('nav-logout-item').classList.remove('hidden');
+                document.getElementById('nav-profile-wrap').classList.remove('hidden');
+                const photo = document.getElementById('profile-photo');
+                const initials = document.getElementById('profile-initials');
+                if (user.photoURL) { photo.src = user.photoURL; photo.classList.remove('hidden'); initials.classList.add('hidden'); }
+                else { const n = user.displayName || user.email || '?'; initials.textContent = n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+                document.getElementById('dropdown-name').textContent = user.displayName || user.email;
+                document.getElementById('dropdown-email').textContent = user.email;
             }
         });
-        document.getElementById('nav-logout-btn').addEventListener('click', async () => {
-            await signOut(auth);
-            window.location.reload();
-        });
+        document.getElementById('profile-avatar').addEventListener('click', e => { e.stopPropagation(); document.getElementById('profile-dropdown').classList.toggle('open'); });
+        document.addEventListener('click', () => document.getElementById('profile-dropdown').classList.remove('open'));
+        document.getElementById('nav-logout-btn').addEventListener('click', async () => { await signOut(auth); window.location.reload(); });
     </script>
     <script>
         AOS.init({ duration: 900, once: true, offset: 50 });
