@@ -9,6 +9,14 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <style>
+        /* ── Scroll progress bar ── */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+            width: 0%; z-index: 10000; transition: width 0.05s linear;
+            box-shadow: 0 0 8px rgba(220,38,38,0.7);
+        }
+
         /* ── Cursor glow ── */
         #cursor-glow {
             pointer-events: none;
@@ -20,6 +28,19 @@
             transform: translate(-50%, -50%);
             transition: left 0.08s linear, top 0.08s linear;
             z-index: 9999;
+        }
+
+        /* ── Cursor spark trail ── */
+        .cursor-spark {
+            pointer-events: none; position: fixed;
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #ef4444; z-index: 9998;
+            transform: translate(-50%,-50%);
+            animation: spark-fade 0.55s ease forwards;
+        }
+        @keyframes spark-fade {
+            0%   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%,-50%) scale(0) translateY(-12px); }
         }
 
         /* ── Hero title shimmer ── */
@@ -62,6 +83,40 @@
         }
         @keyframes ripple-anim {
             to { transform: scale(4); opacity: 0; }
+        }
+
+        /* ── Magnetic button ── */
+        .mag-btn { transition: transform 0.2s cubic-bezier(0.23,1,0.32,1); }
+
+        /* ── Card spotlight ── */
+        .spotlight-card {
+            position: relative; overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(220,38,38,0.08) 0%, transparent 70%);
+            opacity: 0; transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        .spotlight-card:hover::before { opacity: 1; }
+        .spotlight-card > * { position: relative; z-index: 2; }
+
+        /* ── Count-up flash ── */
+        @keyframes count-flash {
+            0%,100% { color: #fff; text-shadow: none; }
+            50% { color: #ef4444; text-shadow: 0 0 20px rgba(239,68,68,0.8); }
+        }
+        .stat-flash { animation: count-flash 0.5s ease; }
+
+        /* ── Page leave fade ── */
+        body.page-leaving { animation: page-leave 0.25s ease forwards; }
+        @keyframes page-leave {
+            to { opacity: 0; transform: translateY(-6px); }
+        }
+        body { animation: page-enter 0.3s ease; }
+        @keyframes page-enter {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
 
         /* ── Nav link hover underline slide ── */
@@ -203,6 +258,10 @@
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                 Dashboard
             </a>
+            <a id="drawer-admin-link" href="Admin.html" class="hidden items-center gap-3 px-3 py-3 text-red-400 hover:text-white hover:bg-red-900/20 text-sm font-bold rounded-lg transition-colors">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Admin Panel
+            </a>
         </nav>
         <!-- Drawer bottom actions -->
         <div class="px-3 py-4 border-t border-zinc-800 space-y-2">
@@ -264,6 +323,10 @@
                                 <a href="Dashboard.html" class="flex items-center gap-2 px-4 py-3 text-gray-300 hover:text-white hover:bg-zinc-700 text-sm font-bold transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                                     Dashboard
+                                </a>
+                                <a id="dropdown-admin-link" href="Admin.html" class="hidden items-center gap-2 px-4 py-3 text-red-400 hover:text-white hover:bg-red-900/30 text-sm font-bold transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                    Admin Panel
                                 </a>
                                 <button id="nav-logout-btn" class="w-full flex items-center gap-2 px-4 py-3 text-gray-300 hover:text-white hover:bg-zinc-700 text-sm font-bold transition-colors text-left">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -420,8 +483,9 @@
         });
     </script>
     <script type="module">
-        import { auth } from './firebase-config.js';
+        import { auth, db } from './firebase-config.js';
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         /* ── Cached avatar helper ── */
         async function setAvatar(imgEl, initialsEl, photoURL, displayName, email) {
@@ -454,7 +518,7 @@
             }
         }
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             const wrap = document.getElementById('nav-auth-wrap');
             if (user) {
                 document.getElementById('nav-login-item').classList.add('hidden');
@@ -483,6 +547,15 @@
                 );
                 document.getElementById('drawer-name').textContent = user.displayName || user.email;
                 document.getElementById('drawer-email').textContent = user.email;
+
+                /* Admin link — show only if role === 'admin' */
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (snap.exists() && snap.data().role === 'admin') {
+                    document.getElementById('dropdown-admin-link').classList.remove('hidden');
+                    document.getElementById('dropdown-admin-link').classList.add('flex');
+                    const drawerAdmin = document.getElementById('drawer-admin-link');
+                    if (drawerAdmin) { drawerAdmin.classList.remove('hidden'); drawerAdmin.classList.add('flex'); }
+                }
             }
             wrap.classList.add('auth-ready');
         });
