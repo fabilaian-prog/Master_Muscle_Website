@@ -107,9 +107,10 @@
         import { doc, setDoc, getDoc, serverTimestamp }
             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // If already logged in, redirect to dashboard
+        // If already logged in, redirect to dashboard (but not mid-Google-flow)
+        let googleFlowActive = false;
         onAuthStateChanged(auth, (user) => {
-            if (user) window.location.href = 'Dashboard.html';
+            if (user && !googleFlowActive) window.location.href = 'Dashboard.html';
         });
 
         const alertEl = document.getElementById('alert-error');
@@ -130,22 +131,24 @@
             return map[code] || 'Login failed. Please try again.';
         }
 
-        // Save Google user to Firestore (only on first sign-in)
+        // Save Google user to Firestore — merge so existing fields (phone, membershipStatus) are preserved
         async function saveGoogleUser(user) {
             const ref = doc(db, 'users', user.uid);
             const snap = await getDoc(ref);
+            const nameParts = (user.displayName || '').split(' ');
+            const data = {
+                firstName: nameParts[0] || '',
+                lastName: nameParts.slice(1).join(' ') || '',
+                email: user.email,
+                role: 'member',
+            };
             if (!snap.exists()) {
-                const nameParts = (user.displayName || '').split(' ');
-                await setDoc(ref, {
-                    firstName: nameParts[0] || '',
-                    lastName: nameParts.slice(1).join(' ') || '',
-                    email: user.email,
-                    phone: '',
-                    role: 'member',
-                    membershipStatus: 'none',
-                    createdAt: serverTimestamp()
-                });
+                // Brand new — set all fields including defaults
+                data.phone = '';
+                data.membershipStatus = 'none';
+                data.createdAt = serverTimestamp();
             }
+            await setDoc(ref, data, { merge: true });
         }
 
         // Email / Password login
@@ -170,11 +173,13 @@
         // Google sign-in
         document.getElementById('google-btn').addEventListener('click', async () => {
             hideError();
+            googleFlowActive = true;
             try {
                 const result = await signInWithPopup(auth, googleProvider);
                 await saveGoogleUser(result.user);
                 window.location.href = 'Dashboard.html';
             } catch (err) {
+                googleFlowActive = false;
                 if (err.code !== 'auth/popup-closed-by-user') {
                     showError('Google sign-in failed. Please try again.');
                 }
