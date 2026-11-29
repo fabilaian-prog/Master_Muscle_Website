@@ -517,8 +517,14 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('auth-loading').classList.add('hidden');
     if (!user) { window.location.href = 'Login.html'; return; }
 
-    // Check admin role
-    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    // Check admin role, fetch applications, and load QR all in parallel
+    const appsQuery = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
+    const [userSnap, appsSnap] = await Promise.all([
+        getDoc(doc(db, 'users', user.uid)),
+        getDocs(appsQuery),
+        loadQR()
+    ]);
+
     const isAdmin = userSnap.exists() && userSnap.data().role === 'admin';
 
     if (!isAdmin) {
@@ -526,17 +532,9 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    document.getElementById('admin-content').classList.remove('hidden');
-
-    // Load QR and applications in parallel
-    const appsQuery = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
-    const [appsSnap] = await Promise.all([
-        getDocs(appsQuery),
-        loadQR()
-    ]);
-
     allApps = appsSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
 
+    document.getElementById('admin-content').classList.remove('hidden');
     document.getElementById('apps-loading').classList.add('hidden');
     updateStats();
     applyFilter();

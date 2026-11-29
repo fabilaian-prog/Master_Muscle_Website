@@ -13,12 +13,14 @@ service cloud.firestore {
 
     // ── Membership Applications ────────────────────────────────────────────
     // A user can create/read their own application.
-    // An admin can read and update any application.
+    // An admin can list, read and update any application.
     match /membershipApplications/{uid} {
       allow create: if request.auth != null && request.auth.uid == uid;
       allow read:   if request.auth != null
         && (request.auth.uid == uid
             || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+      allow list:   if request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
       allow update: if request.auth != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
