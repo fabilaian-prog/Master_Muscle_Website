@@ -329,7 +329,7 @@
     <script type="module">
         import { auth, db } from './firebase-config.js';
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         /* ── Cached avatar helper ── */
         async function setAvatar(imgEl, initialsEl, photoURL, displayName, email) {
@@ -386,10 +386,25 @@
             // Welcome text
             document.getElementById('welcome-name').textContent = `Welcome back, ${user.displayName || user.email}`;
 
-            // Fetch Firestore user doc
+            // Fetch Firestore user doc — create it if it doesn't exist (e.g. account made before Firestore was wired up)
+            const userRef = doc(db, 'users', user.uid);
             let userData = {};
-            const userSnap = await getDoc(doc(db, 'users', user.uid));
-            if (userSnap.exists()) userData = userSnap.data();
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+                userData = userSnap.data();
+            } else {
+                const nameParts = (user.displayName || '').split(' ');
+                userData = {
+                    firstName: nameParts[0] || '',
+                    lastName: nameParts.slice(1).join(' ') || '',
+                    email: user.email,
+                    phone: '',
+                    role: 'member',
+                    membershipStatus: 'none',
+                    createdAt: new Date()
+                };
+                await setDoc(userRef, { ...userData, createdAt: serverTimestamp() });
+            }
 
             // Account details
             const fullName = userData.firstName
