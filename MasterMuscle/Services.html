@@ -79,6 +79,12 @@
         #profile-avatar { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
         #profile-avatar:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(220,38,38,0.5); }
 
+        /* ── Profile dropdown — keep on screen on small viewports ── */
+        @media (max-width: 640px) {
+            #profile-dropdown { right: auto; left: 50%; transform: translateX(-50%); }
+            #profile-dropdown.open { transform: translateX(-50%) translateY(0); }
+        }
+
         /* ── Prevent login-button flash on load ── */
         #nav-auth-wrap { opacity: 0; transition: opacity 0.15s ease; }
         #nav-auth-wrap.auth-ready { opacity: 1; }

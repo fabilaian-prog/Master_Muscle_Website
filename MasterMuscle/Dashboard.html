@@ -27,10 +27,21 @@
 
         /* ── Inline phone edit ── */
         #phone-display { cursor: pointer; }
-        #phone-display:hover .edit-hint { opacity: 1; }
-        .edit-hint { opacity: 0; transition: opacity 0.2s; }
+        #phone-display:hover .edit-hint,
+        #phone-display:focus .edit-hint { opacity: 1; }
+        .edit-hint { opacity: 1; transition: opacity 0.2s; } /* always visible on mobile */
+        @media (hover: hover) {
+            .edit-hint { opacity: 0; }
+            #phone-display:hover .edit-hint { opacity: 1; }
+        }
         #phone-edit-row { display: none; }
-        #phone-edit-row.active { display: flex; }
+        #phone-edit-row.active { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        /* ── Profile dropdown — keep on screen on small viewports ── */
+        @media (max-width: 640px) {
+            #profile-dropdown { right: auto; left: 50%; transform: translateX(-50%); }
+            #profile-dropdown.open { transform: translateX(-50%) translateY(0); }
+        }
     </style>
 </head>
 
@@ -92,17 +103,17 @@
     </div>
 
     <!-- Dashboard content — rendered by JS -->
-    <main id="dashboard-content" class="hidden flex-1 max-w-screen-xl mx-auto w-full px-4 py-12">
+    <main id="dashboard-content" class="hidden flex-1 max-w-screen-xl mx-auto w-full px-4 py-8 sm:py-12">
 
         <!-- Welcome header with profile photo -->
-        <div class="mb-10 flex items-center gap-5">
-            <div id="header-avatar" class="w-16 h-16 rounded-full border-2 border-red-700 overflow-hidden flex items-center justify-center bg-zinc-800 text-white font-black text-2xl flex-shrink-0">
+        <div class="mb-8 flex items-center gap-4">
+            <div id="header-avatar" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 border-red-700 overflow-hidden flex items-center justify-center bg-zinc-800 text-white font-black text-xl sm:text-2xl flex-shrink-0">
                 <img id="header-photo" src="" alt="" class="hidden w-full h-full object-cover">
                 <span id="header-initials"></span>
             </div>
-            <div>
-                <h1 class="text-4xl font-black text-white uppercase italic">My Dashboard</h1>
-                <p id="welcome-name" class="text-gray-400 mt-1 text-lg"></p>
+            <div class="min-w-0">
+                <h1 class="text-2xl sm:text-4xl font-black text-white uppercase italic">My Dashboard</h1>
+                <p id="welcome-name" class="text-gray-400 mt-1 text-sm sm:text-lg truncate"></p>
             </div>
         </div>
 
@@ -151,9 +162,11 @@
                             <!-- Edit mode -->
                             <div id="phone-edit-row" class="items-center gap-2 mt-1">
                                 <input id="phone-input" type="tel" placeholder="09xxxxxxxxx"
-                                    class="bg-zinc-800 border border-gray-600 text-white font-bold rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 w-36">
-                                <button id="phone-save-btn" class="bg-red-700 hover:bg-red-800 text-white text-xs font-black px-3 py-1.5 rounded-lg transition-all">Save</button>
-                                <button id="phone-cancel-btn" class="text-gray-500 hover:text-white text-xs font-bold px-2 py-1.5 transition-all">Cancel</button>
+                                    class="bg-white border border-gray-300 text-black font-bold rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 w-full sm:w-44">
+                                <div class="flex gap-2">
+                                    <button id="phone-save-btn" class="bg-red-700 hover:bg-red-800 text-white text-xs font-black px-4 py-2 rounded-lg transition-all">Save</button>
+                                    <button id="phone-cancel-btn" class="text-gray-500 hover:text-white text-xs font-bold px-3 py-2 transition-all">Cancel</button>
+                                </div>
                             </div>
                             <p id="phone-feedback" class="hidden text-xs mt-1 font-bold"></p>
                         </div>
