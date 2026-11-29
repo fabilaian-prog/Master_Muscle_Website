@@ -331,6 +331,33 @@
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+        /* ── Cached avatar helper ── */
+        async function setAvatar(imgEl, initialsEl, photoURL, displayName, email) {
+            const name = displayName || email || '?';
+            initialsEl.textContent = name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+            if (!photoURL) return;
+            const cacheKey = 'avatar_' + (email || photoURL);
+            const cached = localStorage.getItem(cacheKey);
+            if (cached) {
+                imgEl.src = cached; imgEl.classList.remove('hidden'); initialsEl.classList.add('hidden');
+            } else {
+                try {
+                    const res = await fetch(photoURL);
+                    const blob = await res.blob();
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const dataURL = reader.result;
+                        try { localStorage.setItem(cacheKey, dataURL); } catch (_) {}
+                        imgEl.src = dataURL; imgEl.classList.remove('hidden'); initialsEl.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(blob);
+                } catch (_) {
+                    imgEl.onload = () => { imgEl.classList.remove('hidden'); initialsEl.classList.add('hidden'); };
+                    imgEl.src = photoURL;
+                }
+            }
+        }
+
         const authLoading = document.getElementById('auth-loading');
         const dashContent = document.getElementById('dashboard-content');
 
@@ -343,39 +370,18 @@
             dashContent.classList.remove('hidden');
 
             // ── Nav avatar ──
-            const navPhoto = document.getElementById('profile-photo');
-            const navInitials = document.getElementById('profile-initials');
-            if (user.photoURL) {
-                navPhoto.src = user.photoURL;
-                navPhoto.classList.remove('hidden');
-                navInitials.classList.add('hidden');
-            } else {
-                const n = user.displayName || user.email || '?';
-                navInitials.textContent = n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
-            }
+            setAvatar(document.getElementById('profile-photo'), document.getElementById('profile-initials'), user.photoURL, user.displayName, user.email);
             document.getElementById('dropdown-name').textContent = user.displayName || user.email;
             document.getElementById('dropdown-email').textContent = user.email;
 
             // ── Drawer avatar ──
             document.getElementById('drawer-profile').classList.remove('hidden');
-            const dPhoto = document.getElementById('drawer-photo');
-            const dInitials = document.getElementById('drawer-initials');
-            if (user.photoURL) { dPhoto.src = user.photoURL; dPhoto.classList.remove('hidden'); dInitials.classList.add('hidden'); }
-            else { const dn = user.displayName || user.email || '?'; dInitials.textContent = dn.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+            setAvatar(document.getElementById('drawer-photo'), document.getElementById('drawer-initials'), user.photoURL, user.displayName, user.email);
             document.getElementById('drawer-name').textContent = user.displayName || user.email;
             document.getElementById('drawer-email').textContent = user.email;
 
             // ── Header avatar ──
-            const headerPhoto = document.getElementById('header-photo');
-            const headerInitials = document.getElementById('header-initials');
-            if (user.photoURL) {
-                headerPhoto.src = user.photoURL;
-                headerPhoto.classList.remove('hidden');
-                headerInitials.classList.add('hidden');
-            } else {
-                const n = user.displayName || user.email || '?';
-                headerInitials.textContent = n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
-            }
+            setAvatar(document.getElementById('header-photo'), document.getElementById('header-initials'), user.photoURL, user.displayName, user.email);
 
             // Welcome text
             document.getElementById('welcome-name').textContent = `Welcome back, ${user.displayName || user.email}`;
