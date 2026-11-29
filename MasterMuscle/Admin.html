@@ -528,13 +528,14 @@ onAuthStateChanged(auth, async (user) => {
 
     document.getElementById('admin-content').classList.remove('hidden');
 
-    // Load QR
-    await loadQR();
+    // Load QR and applications in parallel
+    const appsQuery = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
+    const [appsSnap] = await Promise.all([
+        getDocs(appsQuery),
+        loadQR()
+    ]);
 
-    // Load all applications
-    const q = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
-    const snap = await getDocs(q);
-    allApps = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    allApps = appsSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
 
     document.getElementById('apps-loading').classList.add('hidden');
     updateStats();
