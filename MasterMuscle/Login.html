@@ -133,8 +133,10 @@
 
         // Save Google user to Firestore — merge so existing fields (phone, membershipStatus) are preserved
         async function saveGoogleUser(user) {
+            console.log('[MM] saveGoogleUser start, uid:', user.uid);
             const ref = doc(db, 'users', user.uid);
             const snap = await getDoc(ref);
+            console.log('[MM] doc exists?', snap.exists());
             const nameParts = (user.displayName || '').split(' ');
             const data = {
                 firstName: nameParts[0] || '',
@@ -143,12 +145,13 @@
                 role: 'member',
             };
             if (!snap.exists()) {
-                // Brand new — set all fields including defaults
                 data.phone = '';
                 data.membershipStatus = 'none';
                 data.createdAt = serverTimestamp();
             }
+            console.log('[MM] writing data:', JSON.stringify(data));
             await setDoc(ref, data, { merge: true });
+            console.log('[MM] write complete ✓');
         }
 
         // Email / Password login
