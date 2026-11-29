@@ -98,12 +98,14 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script type="module">
-        import { auth, googleProvider } from './firebase-config.js';
+        import { auth, db, googleProvider } from './firebase-config.js';
         import {
             signInWithEmailAndPassword,
             signInWithPopup,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, setDoc, getDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // If already logged in, redirect to dashboard
         onAuthStateChanged(auth, (user) => {
@@ -126,6 +128,24 @@
                 'auth/invalid-credential': 'Invalid email or password.',
             };
             return map[code] || 'Login failed. Please try again.';
+        }
+
+        // Save Google user to Firestore (only on first sign-in)
+        async function saveGoogleUser(user) {
+            const ref = doc(db, 'users', user.uid);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+                const nameParts = (user.displayName || '').split(' ');
+                await setDoc(ref, {
+                    firstName: nameParts[0] || '',
+                    lastName: nameParts.slice(1).join(' ') || '',
+                    email: user.email,
+                    phone: '',
+                    role: 'member',
+                    membershipStatus: 'none',
+                    createdAt: serverTimestamp()
+                });
+            }
         }
 
         // Email / Password login
@@ -151,7 +171,8 @@
         document.getElementById('google-btn').addEventListener('click', async () => {
             hideError();
             try {
-                await signInWithPopup(auth, googleProvider);
+                const result = await signInWithPopup(auth, googleProvider);
+                await saveGoogleUser(result.user);
                 window.location.href = 'Dashboard.html';
             } catch (err) {
                 if (err.code !== 'auth/popup-closed-by-user') {
