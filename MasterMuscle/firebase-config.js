@@ -7,7 +7,7 @@ import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBNoAoWwWkvXXH5OHvnSruhF-H826SJ-Fc",
+    apiKey: "AIzaSyBNoAoWwWkvXKH50Hvn5ruhF-H826SJ-Fc",
     authDomain: "master-muscle.firebaseapp.com",
     projectId: "master-muscle",
     storageBucket: "master-muscle.firebasestorage.app",
