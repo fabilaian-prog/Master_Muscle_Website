@@ -371,7 +371,7 @@
                         </div>
                         <div class="field-wrap">
                             <input id="f-contact" type="text" placeholder=" " required
-                                class="w-full bg-white border border-gray-300 rounded-lg pt-5 pb-2 px-4 text-black font-bold focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent transition-all">
+                                class="w-full bg-white border border-gray-300 rounded-lg pt-5 pb-2 px-4 text-black font-bold focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent transition-all disabled:bg-zinc-200 disabled:text-gray-500 disabled:cursor-not-allowed">
                             <label for="f-contact">Email / Phone</label>
                         </div>
                     </div>
@@ -535,6 +535,16 @@
         onAuthStateChanged(auth, async (user) => {
             // Expose logged-in email to the non-module form script
             window._loggedInEmail = user ? user.email : null;
+
+            // Auto-fill and lock the contact email field if logged in
+            const contactField = document.getElementById('f-contact');
+            if (user && user.email) {
+                contactField.value    = user.email;
+                contactField.disabled = true;
+            } else {
+                contactField.value    = '';
+                contactField.disabled = false;
+            }
 
             const wrap = document.getElementById('nav-auth-wrap');
             if (user) {
