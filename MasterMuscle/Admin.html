@@ -113,43 +113,109 @@
                 <i class="fa-solid fa-qrcode text-red-500 text-xl"></i>
             </div>
             <div>
-                <h2 class="text-white font-black uppercase tracking-widest text-lg">Payment QR Code</h2>
-                <p class="text-gray-500 text-xs mt-0.5">Upload your GCash / payment QR here. It will be shown to members when they apply.</p>
+                <h2 class="text-white font-black uppercase tracking-widest text-lg">Payment QR Codes</h2>
+                <p class="text-gray-500 text-xs mt-0.5">Upload a GCash / payment QR for each plan. Members will see the matching QR when they apply.</p>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
-            <!-- Current QR preview -->
-            <div>
-                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Current QR</p>
-                <div id="qr-preview-wrap" class="w-full max-w-xs aspect-square bg-zinc-800 rounded-xl overflow-hidden border border-gray-700 flex items-center justify-center">
-                    <div id="qr-skeleton" class="skeleton w-full h-full"></div>
-                    <img id="qr-preview" src="" alt="QR Code" class="hidden w-full h-full object-contain p-4">
-                    <p id="qr-empty" class="hidden text-gray-600 text-sm font-bold text-center px-4">No QR uploaded yet.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+            <!-- Monthly Regular ₱800 -->
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-white font-black text-sm uppercase tracking-widest">Monthly — Regular</p>
+                        <p class="text-green-400 font-black text-lg">₱800<span class="text-gray-500 text-xs font-bold">/mo</span></p>
+                    </div>
+                    <div class="qr-preview-wrap w-16 h-16 bg-zinc-700 rounded-lg overflow-hidden border border-gray-600 flex items-center justify-center flex-shrink-0" data-slot="qr_monthly_regular">
+                        <div class="skeleton w-full h-full qr-skel"></div>
+                        <img class="hidden w-full h-full object-contain p-1 qr-img" src="" alt="QR">
+                        <i class="hidden fa-solid fa-image text-gray-600 text-xl qr-empty-icon"></i>
+                    </div>
                 </div>
-                <p id="qr-label" class="text-gray-500 text-xs mt-2 italic"></p>
+                <p class="qr-label text-gray-600 text-xs italic mb-3"></p>
+                <label class="flex items-center gap-2 cursor-pointer bg-zinc-700 hover:bg-zinc-600 transition-colors rounded-lg px-4 py-2 text-xs font-bold text-gray-300 uppercase tracking-widest w-full justify-center">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload QR
+                    <input type="file" accept="image/*" class="hidden qr-file-input" data-slot="qr_monthly_regular">
+                </label>
+                <div class="qr-new-preview-wrap hidden mt-3 flex items-center gap-3">
+                    <img class="qr-new-preview w-14 h-14 object-contain rounded border border-gray-600 bg-zinc-700 p-1" src="" alt="">
+                    <button class="qr-save-btn flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-xs py-2 px-3 rounded-lg uppercase tracking-widest transition-all" data-slot="qr_monthly_regular">Save</button>
+                </div>
             </div>
 
-            <!-- Upload -->
-            <div>
-                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Upload New QR</p>
-                <div id="qr-dropzone" class="rounded-xl p-8 flex flex-col items-center gap-3 cursor-pointer text-center" onclick="document.getElementById('qr-file').click()">
-                    <i class="fa-solid fa-cloud-arrow-up text-gray-500 text-3xl"></i>
-                    <p class="text-gray-400 text-sm font-bold">Click or drag & drop an image</p>
-                    <p class="text-gray-600 text-xs">PNG, JPG, WEBP — max 2 MB</p>
-                    <input id="qr-file" type="file" accept="image/*" class="hidden">
+            <!-- Monthly Student ₱600 -->
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-red-400 font-black text-sm uppercase tracking-widest">Monthly — Student</p>
+                        <p class="text-red-400 font-black text-lg">₱600<span class="text-gray-500 text-xs font-bold">/mo</span></p>
+                    </div>
+                    <div class="qr-preview-wrap w-16 h-16 bg-zinc-700 rounded-lg overflow-hidden border border-gray-600 flex items-center justify-center flex-shrink-0" data-slot="qr_monthly_student">
+                        <div class="skeleton w-full h-full qr-skel"></div>
+                        <img class="hidden w-full h-full object-contain p-1 qr-img" src="" alt="QR">
+                        <i class="hidden fa-solid fa-image text-gray-600 text-xl qr-empty-icon"></i>
+                    </div>
                 </div>
-
-                <div id="qr-new-preview-wrap" class="hidden mt-4">
-                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Preview</p>
-                    <img id="qr-new-preview" src="" alt="" class="w-32 h-32 object-contain rounded-lg border border-gray-700 bg-zinc-800 p-2">
+                <p class="qr-label text-gray-600 text-xs italic mb-3"></p>
+                <label class="flex items-center gap-2 cursor-pointer bg-zinc-700 hover:bg-zinc-600 transition-colors rounded-lg px-4 py-2 text-xs font-bold text-gray-300 uppercase tracking-widest w-full justify-center">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload QR
+                    <input type="file" accept="image/*" class="hidden qr-file-input" data-slot="qr_monthly_student">
+                </label>
+                <div class="qr-new-preview-wrap hidden mt-3 flex items-center gap-3">
+                    <img class="qr-new-preview w-14 h-14 object-contain rounded border border-gray-600 bg-zinc-700 p-1" src="" alt="">
+                    <button class="qr-save-btn flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-xs py-2 px-3 rounded-lg uppercase tracking-widest transition-all" data-slot="qr_monthly_student">Save</button>
                 </div>
-
-                <button id="qr-save-btn" class="hidden mt-4 bg-red-700 hover:bg-red-800 text-white font-black text-sm px-6 py-3 rounded-lg uppercase tracking-widest transition-all w-full">
-                    Save QR Code
-                </button>
-                <p id="qr-feedback" class="hidden text-xs font-bold mt-2"></p>
             </div>
+
+            <!-- Yearly Regular ₱6,000 -->
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-white font-black text-sm uppercase tracking-widest">Yearly — Regular</p>
+                        <p class="text-green-400 font-black text-lg">₱6,000<span class="text-gray-500 text-xs font-bold">/yr</span></p>
+                    </div>
+                    <div class="qr-preview-wrap w-16 h-16 bg-zinc-700 rounded-lg overflow-hidden border border-gray-600 flex items-center justify-center flex-shrink-0" data-slot="qr_yearly_regular">
+                        <div class="skeleton w-full h-full qr-skel"></div>
+                        <img class="hidden w-full h-full object-contain p-1 qr-img" src="" alt="QR">
+                        <i class="hidden fa-solid fa-image text-gray-600 text-xl qr-empty-icon"></i>
+                    </div>
+                </div>
+                <p class="qr-label text-gray-600 text-xs italic mb-3"></p>
+                <label class="flex items-center gap-2 cursor-pointer bg-zinc-700 hover:bg-zinc-600 transition-colors rounded-lg px-4 py-2 text-xs font-bold text-gray-300 uppercase tracking-widest w-full justify-center">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload QR
+                    <input type="file" accept="image/*" class="hidden qr-file-input" data-slot="qr_yearly_regular">
+                </label>
+                <div class="qr-new-preview-wrap hidden mt-3 flex items-center gap-3">
+                    <img class="qr-new-preview w-14 h-14 object-contain rounded border border-gray-600 bg-zinc-700 p-1" src="" alt="">
+                    <button class="qr-save-btn flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-xs py-2 px-3 rounded-lg uppercase tracking-widest transition-all" data-slot="qr_yearly_regular">Save</button>
+                </div>
+            </div>
+
+            <!-- Yearly Student ₱4,800 -->
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="text-red-400 font-black text-sm uppercase tracking-widest">Yearly — Student</p>
+                        <p class="text-red-400 font-black text-lg">₱4,800<span class="text-gray-500 text-xs font-bold">/yr</span></p>
+                    </div>
+                    <div class="qr-preview-wrap w-16 h-16 bg-zinc-700 rounded-lg overflow-hidden border border-gray-600 flex items-center justify-center flex-shrink-0" data-slot="qr_yearly_student">
+                        <div class="skeleton w-full h-full qr-skel"></div>
+                        <img class="hidden w-full h-full object-contain p-1 qr-img" src="" alt="QR">
+                        <i class="hidden fa-solid fa-image text-gray-600 text-xl qr-empty-icon"></i>
+                    </div>
+                </div>
+                <p class="qr-label text-gray-600 text-xs italic mb-3"></p>
+                <label class="flex items-center gap-2 cursor-pointer bg-zinc-700 hover:bg-zinc-600 transition-colors rounded-lg px-4 py-2 text-xs font-bold text-gray-300 uppercase tracking-widest w-full justify-center">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload QR
+                    <input type="file" accept="image/*" class="hidden qr-file-input" data-slot="qr_yearly_student">
+                </label>
+                <div class="qr-new-preview-wrap hidden mt-3 flex items-center gap-3">
+                    <img class="qr-new-preview w-14 h-14 object-contain rounded border border-gray-600 bg-zinc-700 p-1" src="" alt="">
+                    <button class="qr-save-btn flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-xs py-2 px-3 rounded-lg uppercase tracking-widest transition-all" data-slot="qr_yearly_student">Save</button>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -439,95 +505,96 @@ function updateStats() {
     document.getElementById('stat-total').textContent    = allApps.length;
 }
 
-/* ─── QR Code manager ─── */
-let pendingQRDataURL = null;
+/* ─── QR Code manager (4 slots) ─── */
+const QR_SLOTS = ['qr_monthly_regular', 'qr_monthly_student', 'qr_yearly_regular', 'qr_yearly_student'];
 
-async function loadQR() {
-    document.getElementById('qr-skeleton').classList.remove('hidden');
-    document.getElementById('qr-preview').classList.add('hidden');
-    document.getElementById('qr-empty').classList.add('hidden');
+// pending DataURLs keyed by slot
+const pendingQR = {};
 
-    try {
-        const snap = await getDoc(doc(db, 'settings', 'paymentQR'));
-        if (snap.exists() && snap.data().dataURL) {
-            const dataURL = snap.data().dataURL;
-            const img = document.getElementById('qr-preview');
-            img.src = dataURL;
-            img.classList.remove('hidden');
-            document.getElementById('qr-skeleton').classList.add('hidden');
-            const ts = snap.data().updatedAt?.toDate?.();
-            if (ts) document.getElementById('qr-label').textContent = 'Last updated: ' + ts.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
-        } else {
-            document.getElementById('qr-skeleton').classList.add('hidden');
-            document.getElementById('qr-empty').classList.remove('hidden');
-        }
-    } catch {
-        document.getElementById('qr-skeleton').classList.add('hidden');
-        document.getElementById('qr-empty').classList.remove('hidden');
-    }
+function getSlotCard(slot) {
+    return document.querySelector(`.qr-preview-wrap[data-slot="${slot}"]`)?.closest('.bg-zinc-800\\/60');
 }
 
-// File picker
-document.getElementById('qr-file').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { toast('Image must be under 2 MB.', 'err'); return; }
-    const reader = new FileReader();
-    reader.onload = ev => {
-        pendingQRDataURL = ev.target.result;
-        document.getElementById('qr-new-preview').src = pendingQRDataURL;
-        document.getElementById('qr-new-preview-wrap').classList.remove('hidden');
-        document.getElementById('qr-save-btn').classList.remove('hidden');
-        document.getElementById('qr-feedback').classList.add('hidden');
-    };
-    reader.readAsDataURL(file);
+async function loadQR() {
+    await Promise.all(QR_SLOTS.map(async slot => {
+        const wrap = document.querySelector(`.qr-preview-wrap[data-slot="${slot}"]`);
+        if (!wrap) return;
+        const skel = wrap.querySelector('.qr-skel');
+        const img  = wrap.querySelector('.qr-img');
+        const icon = wrap.querySelector('.qr-empty-icon');
+        const card = wrap.closest('.bg-zinc-800\\/60');
+        const label = card?.querySelector('.qr-label');
+
+        skel.classList.remove('hidden');
+        img.classList.add('hidden');
+        icon.classList.add('hidden');
+
+        try {
+            const snap = await getDoc(doc(db, 'settings', slot));
+            skel.classList.add('hidden');
+            if (snap.exists() && snap.data().dataURL) {
+                img.src = snap.data().dataURL;
+                img.classList.remove('hidden');
+                const ts = snap.data().updatedAt?.toDate?.();
+                if (ts && label) label.textContent = 'Updated: ' + ts.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+            } else {
+                icon.classList.remove('hidden');
+            }
+        } catch {
+            skel.classList.add('hidden');
+            icon.classList.remove('hidden');
+        }
+    }));
+}
+
+// File picker — one listener for all slots
+document.querySelectorAll('.qr-file-input').forEach(input => {
+    input.addEventListener('change', e => {
+        const file = e.target.files[0];
+        const slot = input.dataset.slot;
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { toast('Image must be under 2 MB.', 'err'); return; }
+        const reader = new FileReader();
+        reader.onload = ev => {
+            pendingQR[slot] = ev.target.result;
+            const card = input.closest('.bg-zinc-800\\/60');
+            const previewWrap = card.querySelector('.qr-new-preview-wrap');
+            card.querySelector('.qr-new-preview').src = pendingQR[slot];
+            previewWrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    });
 });
 
-// Drag & drop
-const dropzone = document.getElementById('qr-dropzone');
-dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-dropzone.addEventListener('drop', e => {
-    e.preventDefault(); dropzone.classList.remove('dragover');
-    const file = e.dataTransfer.files[0];
-    if (!file || !file.type.startsWith('image/')) { toast('Please drop an image file.', 'err'); return; }
-    if (file.size > 2 * 1024 * 1024) { toast('Image must be under 2 MB.', 'err'); return; }
-    const reader = new FileReader();
-    reader.onload = ev => {
-        pendingQRDataURL = ev.target.result;
-        document.getElementById('qr-new-preview').src = pendingQRDataURL;
-        document.getElementById('qr-new-preview-wrap').classList.remove('hidden');
-        document.getElementById('qr-save-btn').classList.remove('hidden');
-        document.getElementById('qr-feedback').classList.add('hidden');
-    };
-    reader.readAsDataURL(file);
-});
-
-// Save QR
-document.getElementById('qr-save-btn').addEventListener('click', async () => {
-    if (!pendingQRDataURL) return;
-    const btn = document.getElementById('qr-save-btn');
-    btn.disabled = true; btn.textContent = 'Saving…';
-    try {
-        await setDoc(doc(db, 'settings', 'paymentQR'), {
-            dataURL: pendingQRDataURL,
-            updatedAt: new Date()
-        });
-        await loadQR();
-        document.getElementById('qr-new-preview-wrap').classList.add('hidden');
-        btn.classList.add('hidden');
-        pendingQRDataURL = null;
-        document.getElementById('qr-file').value = '';
-        toast('✅ QR code saved!');
-    } catch (e) {
-        const fb = document.getElementById('qr-feedback');
-        fb.textContent = 'Failed to save. Try again.';
-        fb.className = 'text-xs font-bold mt-2 text-red-400';
-        fb.classList.remove('hidden');
-        toast('Failed to save QR.', 'err');
-    } finally {
-        btn.disabled = false; btn.textContent = 'Save QR Code';
-    }
+// Save button — one listener for all slots
+document.querySelectorAll('.qr-save-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const slot = btn.dataset.slot;
+        if (!pendingQR[slot]) return;
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try {
+            await setDoc(doc(db, 'settings', slot), {
+                dataURL: pendingQR[slot],
+                updatedAt: new Date()
+            });
+            const card = btn.closest('.bg-zinc-800\\/60');
+            card.querySelector('.qr-new-preview-wrap').classList.add('hidden');
+            card.querySelector('.qr-file-input').value = '';
+            delete pendingQR[slot];
+            // Reload just this slot's preview
+            const wrap = card.querySelector('.qr-preview-wrap');
+            const img  = wrap.querySelector('.qr-img');
+            const icon = wrap.querySelector('.qr-empty-icon');
+            img.src = (await getDoc(doc(db, 'settings', slot))).data().dataURL;
+            img.classList.remove('hidden');
+            icon.classList.add('hidden');
+            toast('✅ QR code saved!');
+        } catch {
+            toast('Failed to save QR.', 'err');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Save';
+        }
+    });
 });
 
 /* ─── Auth & init ─── */
