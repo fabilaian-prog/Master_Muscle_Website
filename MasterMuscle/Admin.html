@@ -517,24 +517,37 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('auth-loading').classList.add('hidden');
     if (!user) { window.location.href = 'Login.html'; return; }
 
-    // Check admin role, fetch applications, and load QR all in parallel
-    const appsQuery = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
-    const [userSnap, appsSnap] = await Promise.all([
-        getDoc(doc(db, 'users', user.uid)),
-        getDocs(appsQuery),
-        loadQR()
-    ]);
+    // Verify admin role first — needed before we can list applications
+    let userSnap;
+    try {
+        userSnap = await getDoc(doc(db, 'users', user.uid));
+    } catch (e) {
+        console.error('Failed to fetch user doc:', e);
+        document.getElementById('access-denied').classList.remove('hidden');
+        return;
+    }
 
     const isAdmin = userSnap.exists() && userSnap.data().role === 'admin';
-
     if (!isAdmin) {
         document.getElementById('access-denied').classList.remove('hidden');
         return;
     }
 
-    allApps = appsSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
-
     document.getElementById('admin-content').classList.remove('hidden');
+
+    // Now fetch applications and QR in parallel
+    const appsQuery = query(collection(db, 'membershipApplications'), orderBy('submittedAt', 'desc'));
+    try {
+        const [appsSnap] = await Promise.all([
+            getDocs(appsQuery),
+            loadQR()
+        ]);
+        allApps = appsSnap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    } catch (e) {
+        console.error('Failed to load applications:', e);
+        toast('Failed to load applications. Check Firestore rules.', 'err');
+    }
+
     document.getElementById('apps-loading').classList.add('hidden');
     updateStats();
     applyFilter();

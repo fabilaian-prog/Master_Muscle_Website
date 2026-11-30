@@ -110,7 +110,7 @@
         // If already logged in on page load, redirect to dashboard
         // We store the unsubscribe fn so the Google flow can pause it
         let unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-            if (user) window.location.href = 'Dashboard.html';
+            if (user) window.location.href = 'Homepage.html';
         });
 
         const alertEl = document.getElementById('alert-error');
@@ -177,7 +177,7 @@
                         createdAt: serverTimestamp()
                     });
                 }
-                window.location.href = 'Dashboard.html';
+                window.location.href = 'Homepage.html';
             } catch (err) {
                 showError(friendlyError(err.code));
                 btn.disabled = false;
@@ -193,11 +193,11 @@
             try {
                 const result = await signInWithPopup(auth, googleProvider);
                 await saveGoogleUser(result.user);
-                window.location.href = 'Dashboard.html';
+                window.location.href = 'Homepage.html';
             } catch (err) {
                 // Re-subscribe on failure so the "already logged in" check still works
                 unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-                    if (user) window.location.href = 'Dashboard.html';
+                    if (user) window.location.href = 'Homepage.html';
                 });
                 if (err.code !== 'auth/popup-closed-by-user') {
                     showError('Google sign-in failed. Please try again.');
