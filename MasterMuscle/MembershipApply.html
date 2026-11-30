@@ -107,6 +107,34 @@
                         </label>
                     </div>
                     <div id="plan-error" class="hidden text-red-500 text-xs font-bold mt-3">Please select a membership plan.</div>
+
+                    <!-- Yearly sub-type (Regular / Student) -->
+                    <div id="yearly-subtype-wrap" class="hidden mt-5 p-5 bg-zinc-800 border border-gray-700 rounded-xl">
+                        <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Yearly — Choose Type</p>
+                        <div class="flex gap-4">
+                            <label class="yearly-type-card flex-1 cursor-pointer border-2 border-gray-600 rounded-lg p-4 flex flex-col gap-1 hover:border-red-700 transition-all has-[:checked]:border-red-600 has-[:checked]:bg-red-900/10">
+                                <input type="radio" name="yearly_type" value="regular" class="sr-only">
+                                <span class="text-white font-black text-sm uppercase">Regular</span>
+                                <span class="text-2xl font-black text-white">₱500<span class="text-xs text-gray-400 font-bold">/mo</span></span>
+                            </label>
+                            <label class="yearly-type-card flex-1 cursor-pointer border-2 border-gray-600 rounded-lg p-4 flex flex-col gap-1 hover:border-red-700 transition-all has-[:checked]:border-red-600 has-[:checked]:bg-red-900/10">
+                                <input type="radio" name="yearly_type" value="student" class="sr-only">
+                                <span class="text-red-400 font-black text-sm uppercase">Student</span>
+                                <span class="text-2xl font-black text-red-400">₱400<span class="text-xs text-gray-400 font-bold">/mo</span></span>
+                            </label>
+                        </div>
+                        <div id="yearly-type-error" class="hidden text-red-500 text-xs font-bold mt-2">Please choose Regular or Student.</div>
+                    </div>
+
+                    <!-- Student ID upload (shown for monthly_student or yearly+student) -->
+                    <div id="student-id-wrap" class="hidden mt-5 p-5 bg-zinc-800 border border-yellow-700/50 rounded-xl">
+                        <label class="block text-yellow-400 text-xs font-bold uppercase tracking-widest mb-1">School ID <span class="text-red-500">*</span></label>
+                        <p class="text-gray-500 text-xs mb-3">Upload a photo of your valid school ID. Max 3 MB. PNG, JPG, or WEBP.</p>
+                        <input id="student-id-file" type="file" accept="image/*"
+                            class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-red-700 file:text-white file:font-bold file:uppercase file:tracking-widest file:cursor-pointer hover:file:bg-red-800 transition-all cursor-pointer">
+                        <img id="student-id-preview" src="" alt="ID preview" class="hidden mt-3 max-h-40 rounded-lg border border-gray-600 object-contain">
+                        <div id="student-id-error" class="hidden text-red-500 text-xs font-bold mt-2">Please upload your school ID.</div>
+                    </div>
                 </div>
 
                 <!-- Step 2: Personal Details -->
@@ -265,6 +293,95 @@
             alertError.classList.add('hidden');
         }
 
+        // ── Plan selection logic ──
+        let studentIdDataURL = null;
+
+        function isStudentPlan() {
+            const plan = document.querySelector('input[name="plan"]:checked')?.value;
+            const yearlyType = document.querySelector('input[name="yearly_type"]:checked')?.value;
+            return plan === 'monthly_student' || (plan === 'yearly' && yearlyType === 'student');
+        }
+
+        function updateConditionalFields() {
+            const plan = document.querySelector('input[name="plan"]:checked')?.value;
+            const yearlyWrap = document.getElementById('yearly-subtype-wrap');
+            const idWrap = document.getElementById('student-id-wrap');
+
+            // Show/hide yearly sub-type selector
+            if (plan === 'yearly') {
+                yearlyWrap.classList.remove('hidden');
+            } else {
+                yearlyWrap.classList.add('hidden');
+                // Reset yearly type selection when switching away
+                document.querySelectorAll('input[name="yearly_type"]').forEach(r => r.checked = false);
+                document.querySelectorAll('.yearly-type-card').forEach(c => {
+                    c.classList.remove('border-red-600', 'bg-red-900/10');
+                    c.classList.add('border-gray-600');
+                });
+            }
+
+            // Show/hide student ID upload
+            if (plan === 'monthly_student' || (plan === 'yearly' && document.querySelector('input[name="yearly_type"]:checked')?.value === 'student')) {
+                idWrap.classList.remove('hidden');
+            } else {
+                idWrap.classList.add('hidden');
+                // Clear any uploaded ID when it's no longer needed
+                if (plan !== 'monthly_student') {
+                    studentIdDataURL = null;
+                    document.getElementById('student-id-file').value = '';
+                    document.getElementById('student-id-preview').classList.add('hidden');
+                }
+            }
+        }
+
+        // Plan card change
+        document.querySelectorAll('input[name="plan"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                document.querySelectorAll('.plan-card').forEach(c => {
+                    c.classList.remove('border-red-600', 'bg-red-900/10');
+                    c.classList.add('border-gray-700');
+                });
+                radio.closest('.plan-card').classList.remove('border-gray-700');
+                radio.closest('.plan-card').classList.add('border-red-600', 'bg-red-900/10');
+                document.getElementById('plan-error').classList.add('hidden');
+                updateConditionalFields();
+            });
+        });
+
+        // Yearly sub-type change
+        document.querySelectorAll('input[name="yearly_type"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                document.querySelectorAll('.yearly-type-card').forEach(c => {
+                    c.classList.remove('border-red-600', 'bg-red-900/10');
+                    c.classList.add('border-gray-600');
+                });
+                radio.closest('.yearly-type-card').classList.remove('border-gray-600');
+                radio.closest('.yearly-type-card').classList.add('border-red-600', 'bg-red-900/10');
+                document.getElementById('yearly-type-error').classList.add('hidden');
+                updateConditionalFields();
+            });
+        });
+
+        // Student ID file preview
+        document.getElementById('student-id-file').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) {
+                showError('School ID image must be under 3 MB.');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                studentIdDataURL = ev.target.result;
+                const preview = document.getElementById('student-id-preview');
+                preview.src = studentIdDataURL;
+                preview.classList.remove('hidden');
+                document.getElementById('student-id-error').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
         applyForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -274,6 +391,25 @@
                 return;
             }
             document.getElementById('plan-error').classList.add('hidden');
+
+            // Resolve final plan value (yearly_regular / yearly_student)
+            let finalPlan = planInput.value;
+            if (finalPlan === 'yearly') {
+                const yearlyType = document.querySelector('input[name="yearly_type"]:checked');
+                if (!yearlyType) {
+                    document.getElementById('yearly-type-error').classList.remove('hidden');
+                    document.getElementById('yearly-subtype-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+                finalPlan = yearlyType.value === 'student' ? 'yearly_student' : 'yearly_regular';
+            }
+
+            // Require student ID for student plans
+            if (isStudentPlan() && !studentIdDataURL) {
+                document.getElementById('student-id-error').classList.remove('hidden');
+                document.getElementById('student-id-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
 
             const firstName = document.getElementById('firstName').value.trim();
             const lastName = document.getElementById('lastName').value.trim();
@@ -296,8 +432,7 @@
             btn.textContent = 'Submitting…';
 
             try {
-                const appRef = doc(db, 'membershipApplications', currentUser.uid);
-                await setDoc(appRef, {
+                const appData = {
                     uid: currentUser.uid,
                     firstName,
                     lastName,
@@ -308,15 +443,19 @@
                     address,
                     emergencyContact: emergency,
                     healthNotes: health,
-                    plan: planInput.value,
-                    status: 'pending',   // pending | approved | rejected
+                    plan: finalPlan,
+                    status: 'pending',
                     submittedAt: serverTimestamp()
-                });
+                };
+                if (studentIdDataURL) appData.studentIdDataURL = studentIdDataURL;
+
+                const appRef = doc(db, 'membershipApplications', currentUser.uid);
+                await setDoc(appRef, appData);
 
                 // Update the user doc status to 'pending'
                 await setDoc(doc(db, 'users', currentUser.uid), {
                     membershipStatus: 'pending',
-                    appliedPlan: planInput.value
+                    appliedPlan: finalPlan
                 }, { merge: true });
 
                 applyForm.classList.add('hidden');
@@ -328,18 +467,6 @@
                 btn.disabled = false;
                 btn.textContent = 'Submit Application';
             }
-        });
-
-        // Highlight plan cards on click (fallback for browsers without :has())
-        document.querySelectorAll('input[name="plan"]').forEach(radio => {
-            radio.addEventListener('change', () => {
-                document.querySelectorAll('.plan-card').forEach(c => {
-                    c.classList.remove('border-red-600', 'bg-red-900/10');
-                    c.classList.add('border-gray-700');
-                });
-                radio.closest('.plan-card').classList.remove('border-gray-700');
-                radio.closest('.plan-card').classList.add('border-red-600', 'bg-red-900/10');
-            });
         });
     </script>
 </body>
