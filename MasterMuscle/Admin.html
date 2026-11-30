@@ -532,15 +532,19 @@ async function updateStatus(uid, status, subject = '', message = '') {
         const app = allApps.find(a => a.uid === uid);
         if (app) app.status = status;
 
-        // Send email via PHPMailer if subject/message provided
+        // Send email via Vercel serverless function
         if (subject && message && app?.email) {
             try {
-                const fd = new FormData();
-                fd.append('to_email', app.email);
-                fd.append('to_name', `${app.firstName || ''} ${app.lastName || ''}`.trim() || app.email);
-                fd.append('subject', subject);
-                fd.append('message', message);
-                const res = await fetch('send_mail.php', { method: 'POST', body: fd });
+                const res = await fetch('/api/send_mail', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        to_email: app.email,
+                        to_name:  `${app.firstName || ''} ${app.lastName || ''}`.trim() || app.email,
+                        subject,
+                        message,
+                    }),
+                });
                 const json = await res.json();
                 if (!json.success) console.warn('Mail error:', json.error);
             } catch (mailErr) {
