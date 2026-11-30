@@ -425,15 +425,18 @@
             });
         });
 
+        /* ── Logged-in user email (set by module script below) ── */
+        window._loggedInEmail = null;
+
         /* ── Contact form submit animation ── */
         const form = document.getElementById('contact-form');
         const sendBtn = document.getElementById('send-btn');
         const sendLabel = document.getElementById('send-label');
         const sendIcon = document.getElementById('send-icon');
 
-        form.addEventListener('submit', function(e) {
+        form.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const name = document.getElementById('f-name').value.trim();
+            const name    = document.getElementById('f-name').value.trim();
             const contact = document.getElementById('f-contact').value.trim();
             const message = document.getElementById('f-message').value.trim();
 
@@ -443,23 +446,58 @@
                 return;
             }
 
-            /* Simulate send success */
             sendBtn.disabled = true;
-            sendLabel.textContent = 'Sent!';
-            sendIcon.className = 'fa-solid fa-check';
-            sendBtn.classList.add('btn-sent');
-            sendBtn.classList.remove('bg-red-700', 'hover:bg-red-800');
-            sendBtn.classList.add('bg-green-700');
-            sendBtn.addEventListener('animationend', () => sendBtn.classList.remove('btn-sent'), { once: true });
+            sendLabel.textContent = 'Sending…';
+            sendIcon.className = 'fa-solid fa-spinner fa-spin';
 
-            setTimeout(() => {
-                sendBtn.disabled = false;
-                sendLabel.textContent = 'Send Message';
-                sendIcon.className = 'fa-solid fa-paper-plane';
-                sendBtn.classList.remove('bg-green-700');
-                sendBtn.classList.add('bg-red-700', 'hover:bg-red-800');
-                form.reset();
-            }, 3000);
+            // Use logged-in email as reply_to if available, otherwise fall back to contact field
+            const replyTo = window._loggedInEmail || contact;
+
+            try {
+                const res = await fetch('/api/send_mail.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        to_email: 'fabilaian@sac.edu.ph',
+                        to_name:  'Master Muscle Gym',
+                        subject:  `Contact Form: Message from ${name}`,
+                        message:  `Name: ${name}\nContact: ${contact}\n\nMessage:\n${message}`,
+                        reply_to: replyTo,
+                    }),
+                });
+                const json = await res.json();
+                if (json.success) {
+                    sendLabel.textContent = 'Sent!';
+                    sendIcon.className = 'fa-solid fa-check';
+                    sendBtn.classList.remove('bg-red-700', 'hover:bg-red-800');
+                    sendBtn.classList.add('bg-green-700', 'btn-sent');
+                    sendBtn.addEventListener('animationend', () => sendBtn.classList.remove('btn-sent'), { once: true });
+                    setTimeout(() => {
+                        sendBtn.disabled = false;
+                        sendLabel.textContent = 'Send Message';
+                        sendIcon.className = 'fa-solid fa-paper-plane';
+                        sendBtn.classList.remove('bg-green-700');
+                        sendBtn.classList.add('bg-red-700', 'hover:bg-red-800');
+                        form.reset();
+                    }, 3000);
+                } else {
+                    throw new Error(json.error || 'Unknown error');
+                }
+            } catch (err) {
+                console.error('Send failed:', err);
+                sendLabel.textContent = 'Failed — Try Again';
+                sendIcon.className = 'fa-solid fa-xmark';
+                sendBtn.classList.remove('bg-red-700', 'hover:bg-red-800');
+                sendBtn.classList.add('bg-red-900', 'btn-shake');
+                sendBtn.addEventListener('animationend', () => sendBtn.classList.remove('btn-shake'), { once: true });
+                setTimeout(() => {
+                    sendBtn.disabled = false;
+                    sendLabel.textContent = 'Send Message';
+                    sendIcon.className = 'fa-solid fa-paper-plane';
+                    sendBtn.classList.remove('bg-red-900');
+                    sendBtn.classList.add('bg-red-700', 'hover:bg-red-800');
+                }, 3000);
+            }
         });
     </script>
     <script type="module">
@@ -495,6 +533,9 @@
         }
 
         onAuthStateChanged(auth, async (user) => {
+            // Expose logged-in email to the non-module form script
+            window._loggedInEmail = user ? user.email : null;
+
             const wrap = document.getElementById('nav-auth-wrap');
             if (user) {
                 document.getElementById('nav-login-item').classList.add('hidden');

@@ -612,7 +612,7 @@ async function updateStatus(uid, status, subject = '', message = '') {
         // Send email via Vercel serverless function
         if (subject && message && app?.email) {
             try {
-                const res = await fetch('/api/send_mail', {
+                const res = await fetch('/api/send_mail.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
