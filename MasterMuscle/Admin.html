@@ -437,25 +437,83 @@ function openModal(uid) {
             <dd class="text-white font-bold flex-1 break-words">${k === 'Status' ? statusBadge(v) : (v || '—')}</dd>
         </div>`).join('') + extraRows;
 
+    const modalEl = document.getElementById('detail-modal');
     const actions = document.getElementById('modal-actions');
     actions.innerHTML = '';
-    if (app.status === 'pending' || app.status === 'rejected') {
-        const appBtn = document.createElement('button');
-        appBtn.className = 'flex-1 bg-green-700 hover:bg-green-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
-        appBtn.textContent = 'Approve';
-        appBtn.onclick = () => updateStatus(uid, 'approved');
-        actions.appendChild(appBtn);
+
+    function showEmailCompose(status) {
+        const isApprove = status === 'approved';
+        const defaultSubject = isApprove
+            ? 'Your MasterMuscle Membership is Approved!'
+            : 'MasterMuscle Membership Application Update';
+        const defaultMessage = isApprove
+            ? `Hi ${app.firstName || 'there'},\n\nCongratulations! Your membership application has been approved. Welcome to Master Muscle!\n\nPlease visit the gym to complete your registration.\n\nSee you soon,\nMaster Muscle Team`
+            : `Hi ${app.firstName || 'there'},\n\nThank you for applying to Master Muscle. Unfortunately, we are unable to approve your application at this time.\n\nFeel free to reach out if you have any questions.\n\nRegards,\nMaster Muscle Team`;
+
+        // Remove existing compose section if any
+        const existing = modalEl.querySelector('#email-compose');
+        if (existing) existing.remove();
+
+        const compose = document.createElement('div');
+        compose.id = 'email-compose';
+        compose.className = 'px-6 pb-5 space-y-3 border-t border-gray-800 pt-4';
+        compose.innerHTML = `
+            <p class="text-xs font-black uppercase tracking-widest ${isApprove ? 'text-green-400' : 'text-red-400'}">
+                <i class="fa-solid fa-envelope mr-1"></i> Email to ${app.email}
+            </p>
+            <div>
+                <label class="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Subject</label>
+                <input id="compose-subject" type="text" value="${defaultSubject}"
+                    class="w-full bg-zinc-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm font-bold focus:outline-none focus:border-gray-500">
+            </div>
+            <div>
+                <label class="block text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Message</label>
+                <textarea id="compose-message" rows="6"
+                    class="w-full bg-zinc-800 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gray-500 resize-y">${defaultMessage}</textarea>
+            </div>
+            <div class="flex gap-3 pt-1">
+                <button id="compose-cancel" class="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-gray-700 text-gray-300 font-black text-xs py-2.5 rounded-lg uppercase tracking-widest transition-all">Cancel</button>
+                <button id="compose-send" class="flex-1 ${isApprove ? 'bg-green-700 hover:bg-green-800' : 'bg-red-800 hover:bg-red-900'} text-white font-black text-xs py-2.5 rounded-lg uppercase tracking-widest transition-all">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> Send & ${isApprove ? 'Approve' : 'Reject'}
+                </button>
+            </div>`;
+
+        modalEl.querySelector('.relative').appendChild(compose);
+        actions.innerHTML = '';
+
+        compose.querySelector('#compose-cancel').onclick = () => {
+            compose.remove();
+            buildActionButtons();
+        };
+        compose.querySelector('#compose-send').onclick = () => {
+            const subject = document.getElementById('compose-subject').value.trim();
+            const message = document.getElementById('compose-message').value.trim();
+            updateStatus(uid, status, subject, message);
+        };
     }
-    if (app.status === 'pending' || app.status === 'approved') {
-        const rejBtn = document.createElement('button');
-        rejBtn.className = 'flex-1 bg-red-900/60 hover:bg-red-900 border border-red-700 text-red-300 hover:text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
-        rejBtn.textContent = 'Reject';
-        rejBtn.onclick = () => updateStatus(uid, 'rejected');
-        actions.appendChild(rejBtn);
+
+    function buildActionButtons() {
+        actions.innerHTML = '';
+        if (app.status === 'pending' || app.status === 'rejected') {
+            const appBtn = document.createElement('button');
+            appBtn.className = 'flex-1 bg-green-700 hover:bg-green-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+            appBtn.textContent = 'Approve';
+            appBtn.onclick = () => showEmailCompose('approved');
+            actions.appendChild(appBtn);
+        }
+        if (app.status === 'pending' || app.status === 'approved') {
+            const rejBtn = document.createElement('button');
+            rejBtn.className = 'flex-1 bg-red-900/60 hover:bg-red-900 border border-red-700 text-red-300 hover:text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+            rejBtn.textContent = 'Reject';
+            rejBtn.onclick = () => showEmailCompose('rejected');
+            actions.appendChild(rejBtn);
+        }
+        if (!actions.children.length) {
+            actions.innerHTML = `<p class="text-gray-500 text-xs font-bold uppercase tracking-widest">No actions available</p>`;
+        }
     }
-    if (!actions.children.length) {
-        actions.innerHTML = `<p class="text-gray-500 text-xs font-bold uppercase tracking-widest">No actions available</p>`;
-    }
+
+    buildActionButtons();
 
     document.getElementById('detail-modal').classList.remove('hidden');
 }
@@ -465,7 +523,7 @@ document.getElementById('modal-overlay').addEventListener('click', closeModal);
 function closeModal() { document.getElementById('detail-modal').classList.add('hidden'); }
 
 /* ─── Update application status ─── */
-async function updateStatus(uid, status) {
+async function updateStatus(uid, status, subject = '', message = '') {
     try {
         await updateDoc(doc(db, 'membershipApplications', uid), { status });
         await updateDoc(doc(db, 'users', uid), {
@@ -473,7 +531,23 @@ async function updateStatus(uid, status) {
         });
         const app = allApps.find(a => a.uid === uid);
         if (app) app.status = status;
-        // Update stats
+
+        // Send email via PHPMailer if subject/message provided
+        if (subject && message && app?.email) {
+            try {
+                const fd = new FormData();
+                fd.append('to_email', app.email);
+                fd.append('to_name', `${app.firstName || ''} ${app.lastName || ''}`.trim() || app.email);
+                fd.append('subject', subject);
+                fd.append('message', message);
+                const res = await fetch('send_mail.php', { method: 'POST', body: fd });
+                const json = await res.json();
+                if (!json.success) console.warn('Mail error:', json.error);
+            } catch (mailErr) {
+                console.warn('Mail send failed:', mailErr);
+            }
+        }
+
         updateStats();
         applyFilter();
         closeModal();
