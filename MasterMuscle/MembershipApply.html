@@ -487,8 +487,10 @@
                 } else {
                     document.getElementById('pm-qr-empty').classList.remove('hidden');
                 }
-            } catch {
+            } catch (e) {
+                console.error('QR load error:', e);
                 document.getElementById('pm-qr-skeleton').classList.add('hidden');
+                document.getElementById('pm-qr-empty').textContent = 'QR not set up yet. Contact the gym.';
                 document.getElementById('pm-qr-empty').classList.remove('hidden');
             }
         }
