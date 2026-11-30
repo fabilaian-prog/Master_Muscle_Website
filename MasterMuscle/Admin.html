@@ -121,7 +121,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
             <!-- Monthly Regular ₱800 -->
-            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5" data-qr-card="qr_monthly_regular">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-white font-black text-sm uppercase tracking-widest">Monthly — Regular</p>
@@ -145,7 +145,7 @@
             </div>
 
             <!-- Monthly Student ₱600 -->
-            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5" data-qr-card="qr_monthly_student">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-red-400 font-black text-sm uppercase tracking-widest">Monthly — Student</p>
@@ -169,7 +169,7 @@
             </div>
 
             <!-- Yearly Regular ₱6,000 -->
-            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5" data-qr-card="qr_yearly_regular">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-white font-black text-sm uppercase tracking-widest">Yearly — Regular</p>
@@ -193,7 +193,7 @@
             </div>
 
             <!-- Yearly Student ₱4,800 -->
-            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5">
+            <div class="bg-zinc-800/60 border border-gray-700 rounded-xl p-5" data-qr-card="qr_yearly_student">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-red-400 font-black text-sm uppercase tracking-widest">Yearly — Student</p>
@@ -519,13 +519,13 @@ function getSlotCard(slot) {
 
 async function loadQR() {
     await Promise.all(QR_SLOTS.map(async slot => {
-        const wrap = document.querySelector(`.qr-preview-wrap[data-slot="${slot}"]`);
-        if (!wrap) return;
-        const skel = wrap.querySelector('.qr-skel');
-        const img  = wrap.querySelector('.qr-img');
-        const icon = wrap.querySelector('.qr-empty-icon');
-        const card = wrap.closest('.bg-zinc-800\\/60');
-        const label = card?.querySelector('.qr-label');
+        const card = document.querySelector(`[data-qr-card="${slot}"]`);
+        if (!card) return;
+        const wrap  = card.querySelector('.qr-preview-wrap');
+        const skel  = wrap.querySelector('.qr-skel');
+        const img   = wrap.querySelector('.qr-img');
+        const icon  = wrap.querySelector('.qr-empty-icon');
+        const label = card.querySelector('.qr-label');
 
         skel.classList.remove('hidden');
         img.classList.add('hidden');
@@ -559,10 +559,9 @@ document.querySelectorAll('.qr-file-input').forEach(input => {
         const reader = new FileReader();
         reader.onload = ev => {
             pendingQR[slot] = ev.target.result;
-            const card = input.closest('.bg-zinc-800\\/60');
-            const previewWrap = card.querySelector('.qr-new-preview-wrap');
+            const card = document.querySelector(`[data-qr-card="${slot}"]`);
             card.querySelector('.qr-new-preview').src = pendingQR[slot];
-            previewWrap.classList.remove('hidden');
+            card.querySelector('.qr-new-preview-wrap').classList.remove('hidden');
         };
         reader.readAsDataURL(file);
     });
@@ -579,19 +578,18 @@ document.querySelectorAll('.qr-save-btn').forEach(btn => {
                 dataURL: pendingQR[slot],
                 updatedAt: new Date()
             });
-            const card = btn.closest('.bg-zinc-800\\/60');
+            const card = document.querySelector(`[data-qr-card="${slot}"]`);
             card.querySelector('.qr-new-preview-wrap').classList.add('hidden');
             card.querySelector('.qr-file-input').value = '';
             delete pendingQR[slot];
-            // Reload just this slot's preview
+            // Update the preview thumbnail directly from the saved data
             const wrap = card.querySelector('.qr-preview-wrap');
-            const img  = wrap.querySelector('.qr-img');
-            const icon = wrap.querySelector('.qr-empty-icon');
-            img.src = (await getDoc(doc(db, 'settings', slot))).data().dataURL;
-            img.classList.remove('hidden');
-            icon.classList.add('hidden');
+            wrap.querySelector('.qr-img').src = pendingQR[slot] || (await getDoc(doc(db, 'settings', slot))).data().dataURL;
+            wrap.querySelector('.qr-img').classList.remove('hidden');
+            wrap.querySelector('.qr-empty-icon').classList.add('hidden');
             toast('✅ QR code saved!');
-        } catch {
+        } catch (e) {
+            console.error(e);
             toast('Failed to save QR.', 'err');
         } finally {
             btn.disabled = false; btn.textContent = 'Save';
