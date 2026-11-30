@@ -8,6 +8,11 @@
     <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <style>
+        @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+        .skeleton { background: linear-gradient(90deg,#27272a 25%,#3f3f46 50%,#27272a 75%); background-size:400px 100%; animation: shimmer 1.4s infinite linear; }
+    </style>
 </head>
 
 <body class="bg-black font-sans antialiased min-h-screen flex flex-col">
@@ -219,6 +224,81 @@
         </div>
     </main>
 
+    <!-- ── Payment Modal ── -->
+    <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="bg-red-700/20 p-2 rounded-lg">
+                        <i class="fa-solid fa-qrcode text-red-500"></i>
+                    </div>
+                    <h3 class="text-white font-black uppercase tracking-widest text-base">Complete Payment</h3>
+                </div>
+                <button id="payment-modal-close" class="text-gray-500 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="px-6 py-5 space-y-5">
+
+                <!-- Plan + Amount -->
+                <div class="bg-zinc-800 border border-gray-700 rounded-xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-0.5">Selected Plan</p>
+                        <p id="pm-plan-label" class="text-white font-black text-base"></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-gray-500 text-xs uppercase tracking-widest font-bold mb-0.5">Amount Due</p>
+                        <p id="pm-amount" class="text-green-400 font-black text-xl"></p>
+                    </div>
+                </div>
+
+                <!-- QR Code -->
+                <div>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-3">Scan to Pay (GCash)</p>
+                    <div id="pm-qr-wrap" class="w-full aspect-square max-w-[200px] mx-auto bg-zinc-800 rounded-xl border border-gray-700 overflow-hidden flex items-center justify-center">
+                        <div id="pm-qr-skeleton" class="skeleton w-full h-full"></div>
+                        <img id="pm-qr-img" src="" alt="Payment QR" class="hidden w-full h-full object-contain p-4">
+                        <p id="pm-qr-empty" class="hidden text-gray-600 text-xs font-bold text-center px-4">QR not set up yet.<br>Contact the gym.</p>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <ol class="text-gray-400 text-xs space-y-1.5 list-decimal list-inside leading-relaxed">
+                    <li>Open <span class="text-white font-bold">GCash</span> and tap <span class="text-white font-bold">Pay QR</span>.</li>
+                    <li>Scan the QR code above and confirm the amount.</li>
+                    <li>Take a <span class="text-white font-bold">screenshot</span> of the payment confirmation screen.</li>
+                    <li>Upload the screenshot below, then click <span class="text-white font-bold">Submit</span>.</li>
+                </ol>
+
+                <!-- Receipt upload -->
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">
+                        Payment Receipt Screenshot <span class="text-red-500">*</span>
+                    </label>
+                    <input id="receipt-file" type="file" accept="image/*"
+                        class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-red-700 file:text-white file:font-bold file:uppercase file:tracking-widest file:cursor-pointer hover:file:bg-red-800 transition-all cursor-pointer">
+                    <img id="receipt-preview" src="" alt="Receipt preview" class="hidden mt-3 max-h-40 w-full object-contain rounded-lg border border-gray-700 bg-zinc-800">
+                    <p id="receipt-error" class="hidden text-red-500 text-xs font-bold mt-2">Please upload your payment receipt.</p>
+                </div>
+            </div>
+
+            <!-- Footer actions -->
+            <div class="px-6 py-4 border-t border-gray-800 flex gap-3">
+                <button id="pm-cancel-btn" class="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-gray-700 text-gray-300 font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">
+                    Cancel
+                </button>
+                <button id="pm-submit-btn" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                    Submit Application
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-black border-t border-gray-900 py-6 mt-auto">
         <div class="max-w-screen-xl mx-auto px-4 text-center">
@@ -236,19 +316,18 @@
 
         AOS.init({ duration: 800, once: true, offset: 50 });
 
-        const authLoading = document.getElementById('auth-loading');
-        const pageContent = document.getElementById('page-content');
-        const alertError = document.getElementById('alert-error');
-        const alertSuccess = document.getElementById('alert-success');
+        const authLoading    = document.getElementById('auth-loading');
+        const pageContent    = document.getElementById('page-content');
+        const alertError     = document.getElementById('alert-error');
+        const alertSuccess   = document.getElementById('alert-success');
         const alreadyApplied = document.getElementById('already-applied');
-        const applyForm = document.getElementById('apply-form');
+        const applyForm      = document.getElementById('apply-form');
 
         let currentUser = null;
 
         onAuthStateChanged(auth, async (user) => {
             authLoading.classList.add('hidden');
             if (!user) {
-                // Redirect to login, come back after
                 window.location.href = 'Login.html?redirect=MembershipApply.html';
                 return;
             }
@@ -256,28 +335,21 @@
             pageContent.classList.remove('hidden');
             pageContent.classList.add('flex-1');
 
-            // Update nav
             document.getElementById('nav-auth-item').classList.remove('hidden');
             document.getElementById('nav-login-item').classList.add('hidden');
 
-            // Pre-fill from Firestore user doc
             const userDoc = await getDoc(doc(db, 'users', user.uid));
             if (userDoc.exists()) {
                 const data = userDoc.data();
-
-                // Check if already applied
                 if (data.membershipStatus && data.membershipStatus !== 'none') {
                     applyForm.classList.add('hidden');
                     alreadyApplied.classList.remove('hidden');
                     return;
                 }
-
-                // Pre-fill fields
                 if (data.firstName) document.getElementById('firstName').value = data.firstName;
-                if (data.lastName) document.getElementById('lastName').value = data.lastName;
-                if (data.phone) document.getElementById('phone').value = data.phone;
+                if (data.lastName)  document.getElementById('lastName').value  = data.lastName;
+                if (data.phone)     document.getElementById('phone').value     = data.phone;
             }
-            // Always pre-fill email from auth
             document.getElementById('email').value = user.email || '';
         });
 
@@ -293,26 +365,30 @@
             alertError.classList.add('hidden');
         }
 
-        // ── Plan selection logic ──
+        /* ── Plan labels & amounts ── */
+        const PLAN_INFO = {
+            monthly_regular: { label: 'Monthly — Regular', amount: '₱800',  qrSlot: 'qr_monthly_regular' },
+            monthly_student: { label: 'Monthly — Student', amount: '₱600',  qrSlot: 'qr_monthly_student' },
+            yearly_regular:  { label: 'Yearly — Regular',  amount: '₱6,000', qrSlot: 'qr_yearly_regular'  },
+            yearly_student:  { label: 'Yearly — Student',  amount: '₱4,800', qrSlot: 'qr_yearly_student'  },
+        };
+
+        /* ── Plan selection logic ── */
         let studentIdDataURL = null;
 
-        function isStudentPlan() {
-            const plan = document.querySelector('input[name="plan"]:checked')?.value;
-            const yearlyType = document.querySelector('input[name="yearly_type"]:checked')?.value;
-            return plan === 'monthly_student' || (plan === 'yearly' && yearlyType === 'student');
+        function isStudentPlan(plan) {
+            return plan === 'monthly_student' || plan === 'yearly_student';
         }
 
         function updateConditionalFields() {
-            const plan = document.querySelector('input[name="plan"]:checked')?.value;
+            const plan      = document.querySelector('input[name="plan"]:checked')?.value;
             const yearlyWrap = document.getElementById('yearly-subtype-wrap');
-            const idWrap = document.getElementById('student-id-wrap');
+            const idWrap     = document.getElementById('student-id-wrap');
 
-            // Show/hide yearly sub-type selector
             if (plan === 'yearly') {
                 yearlyWrap.classList.remove('hidden');
             } else {
                 yearlyWrap.classList.add('hidden');
-                // Reset yearly type selection when switching away
                 document.querySelectorAll('input[name="yearly_type"]').forEach(r => r.checked = false);
                 document.querySelectorAll('.yearly-type-card').forEach(c => {
                     c.classList.remove('border-red-600', 'bg-red-900/10');
@@ -320,21 +396,18 @@
                 });
             }
 
-            // Show/hide student ID upload
-            if (plan === 'monthly_student' || (plan === 'yearly' && document.querySelector('input[name="yearly_type"]:checked')?.value === 'student')) {
+            const yearlyType = document.querySelector('input[name="yearly_type"]:checked')?.value;
+            const needsId = plan === 'monthly_student' || (plan === 'yearly' && yearlyType === 'student');
+            if (needsId) {
                 idWrap.classList.remove('hidden');
             } else {
                 idWrap.classList.add('hidden');
-                // Clear any uploaded ID when it's no longer needed
-                if (plan !== 'monthly_student') {
-                    studentIdDataURL = null;
-                    document.getElementById('student-id-file').value = '';
-                    document.getElementById('student-id-preview').classList.add('hidden');
-                }
+                studentIdDataURL = null;
+                document.getElementById('student-id-file').value = '';
+                document.getElementById('student-id-preview').classList.add('hidden');
             }
         }
 
-        // Plan card change
         document.querySelectorAll('input[name="plan"]').forEach(radio => {
             radio.addEventListener('change', () => {
                 document.querySelectorAll('.plan-card').forEach(c => {
@@ -348,7 +421,6 @@
             });
         });
 
-        // Yearly sub-type change
         document.querySelectorAll('input[name="yearly_type"]').forEach(radio => {
             radio.addEventListener('change', () => {
                 document.querySelectorAll('.yearly-type-card').forEach(c => {
@@ -362,7 +434,6 @@
             });
         });
 
-        // Student ID file preview
         document.getElementById('student-id-file').addEventListener('change', e => {
             const file = e.target.files[0];
             if (!file) return;
@@ -382,6 +453,113 @@
             reader.readAsDataURL(file);
         });
 
+        /* ── Collected form data (set before opening modal) ── */
+        let pendingAppData = null;
+        let receiptDataURL = null;
+
+        /* ── Payment modal ── */
+        const paymentModal = document.getElementById('payment-modal');
+
+        async function openPaymentModal(finalPlan, appData) {
+            pendingAppData = appData;
+            receiptDataURL = null;
+            document.getElementById('receipt-file').value = '';
+            document.getElementById('receipt-preview').classList.add('hidden');
+            document.getElementById('receipt-error').classList.add('hidden');
+
+            const info = PLAN_INFO[finalPlan];
+            document.getElementById('pm-plan-label').textContent = info.label;
+            document.getElementById('pm-amount').textContent     = info.amount;
+
+            // Show modal & start loading QR
+            paymentModal.classList.remove('hidden');
+            document.getElementById('pm-qr-skeleton').classList.remove('hidden');
+            document.getElementById('pm-qr-img').classList.add('hidden');
+            document.getElementById('pm-qr-empty').classList.add('hidden');
+
+            try {
+                const snap = await getDoc(doc(db, 'settings', info.qrSlot));
+                document.getElementById('pm-qr-skeleton').classList.add('hidden');
+                if (snap.exists() && snap.data().dataURL) {
+                    const img = document.getElementById('pm-qr-img');
+                    img.src = snap.data().dataURL;
+                    img.classList.remove('hidden');
+                } else {
+                    document.getElementById('pm-qr-empty').classList.remove('hidden');
+                }
+            } catch {
+                document.getElementById('pm-qr-skeleton').classList.add('hidden');
+                document.getElementById('pm-qr-empty').classList.remove('hidden');
+            }
+        }
+
+        function closePaymentModal() {
+            paymentModal.classList.add('hidden');
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = false;
+            btn.textContent = 'Submit Application';
+        }
+
+        document.getElementById('payment-modal-close').addEventListener('click', closePaymentModal);
+        document.getElementById('pm-cancel-btn').addEventListener('click', closePaymentModal);
+
+        // Receipt file preview
+        document.getElementById('receipt-file').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                document.getElementById('receipt-error').textContent = 'Receipt image must be under 5 MB.';
+                document.getElementById('receipt-error').classList.remove('hidden');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                receiptDataURL = ev.target.result;
+                const preview = document.getElementById('receipt-preview');
+                preview.src = receiptDataURL;
+                preview.classList.remove('hidden');
+                document.getElementById('receipt-error').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Final submit from modal
+        document.getElementById('pm-submit-btn').addEventListener('click', async () => {
+            if (!receiptDataURL) {
+                document.getElementById('receipt-error').textContent = 'Please upload your payment receipt.';
+                document.getElementById('receipt-error').classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('pm-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting…';
+
+            try {
+                const appData = { ...pendingAppData, paymentReceiptDataURL: receiptDataURL };
+                const appRef  = doc(db, 'membershipApplications', currentUser.uid);
+                await setDoc(appRef, appData);
+
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    membershipStatus: 'pending',
+                    appliedPlan: pendingAppData.plan
+                }, { merge: true });
+
+                paymentModal.classList.add('hidden');
+                applyForm.classList.add('hidden');
+                showSuccess('✅ Application submitted! Our staff will review your payment and confirm your membership within 24 hours.');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('receipt-error').textContent = 'Something went wrong. Please try again.';
+                document.getElementById('receipt-error').classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Submit Application';
+            }
+        });
+
+        /* ── Form submit → validate → open payment modal ── */
         applyForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -392,7 +570,6 @@
             }
             document.getElementById('plan-error').classList.add('hidden');
 
-            // Resolve final plan value (yearly_regular / yearly_student)
             let finalPlan = planInput.value;
             if (finalPlan === 'yearly') {
                 const yearlyType = document.querySelector('input[name="yearly_type"]:checked');
@@ -404,69 +581,45 @@
                 finalPlan = yearlyType.value === 'student' ? 'yearly_student' : 'yearly_regular';
             }
 
-            // Require student ID for student plans
-            if (isStudentPlan() && !studentIdDataURL) {
+            if (isStudentPlan(finalPlan) && !studentIdDataURL) {
                 document.getElementById('student-id-error').classList.remove('hidden');
                 document.getElementById('student-id-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 return;
             }
 
             const firstName = document.getElementById('firstName').value.trim();
-            const lastName = document.getElementById('lastName').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const dob = document.getElementById('dob').value;
-            const sex = document.getElementById('sex').value;
-            const address = document.getElementById('address').value.trim();
+            const lastName  = document.getElementById('lastName').value.trim();
+            const email     = document.getElementById('email').value.trim();
+            const phone     = document.getElementById('phone').value.trim();
+            const dob       = document.getElementById('dob').value;
+            const sex       = document.getElementById('sex').value;
+            const address   = document.getElementById('address').value.trim();
             const emergency = document.getElementById('emergency').value.trim();
-            const health = document.getElementById('health').value.trim();
-            const agree = document.getElementById('agree').checked;
+            const health    = document.getElementById('health').value.trim();
+            const agree     = document.getElementById('agree').checked;
 
             if (!agree) return showError('Please accept the agreement to continue.');
             if (!firstName || !lastName || !email || !phone || !dob || !sex || !address) {
                 return showError('Please fill in all required fields.');
             }
 
+            // Lock the submit button while modal is open
             const btn = document.getElementById('submit-btn');
             btn.disabled = true;
-            btn.textContent = 'Submitting…';
+            btn.textContent = 'Processing…';
 
-            try {
-                const appData = {
-                    uid: currentUser.uid,
-                    firstName,
-                    lastName,
-                    email,
-                    phone,
-                    dob,
-                    sex,
-                    address,
-                    emergencyContact: emergency,
-                    healthNotes: health,
-                    plan: finalPlan,
-                    status: 'pending',
-                    submittedAt: serverTimestamp()
-                };
-                if (studentIdDataURL) appData.studentIdDataURL = studentIdDataURL;
+            const appData = {
+                uid: currentUser.uid,
+                firstName, lastName, email, phone, dob, sex, address,
+                emergencyContact: emergency,
+                healthNotes: health,
+                plan: finalPlan,
+                status: 'pending',
+                submittedAt: serverTimestamp()
+            };
+            if (studentIdDataURL) appData.studentIdDataURL = studentIdDataURL;
 
-                const appRef = doc(db, 'membershipApplications', currentUser.uid);
-                await setDoc(appRef, appData);
-
-                // Update the user doc status to 'pending'
-                await setDoc(doc(db, 'users', currentUser.uid), {
-                    membershipStatus: 'pending',
-                    appliedPlan: finalPlan
-                }, { merge: true });
-
-                applyForm.classList.add('hidden');
-                showSuccess('✅ Application submitted! Our staff will confirm your membership within 24 hours. Check your Dashboard for updates.');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (err) {
-                console.error(err);
-                showError('Something went wrong. Please try again.');
-                btn.disabled = false;
-                btn.textContent = 'Submit Application';
-            }
+            await openPaymentModal(finalPlan, appData);
         });
     </script>
 </body>

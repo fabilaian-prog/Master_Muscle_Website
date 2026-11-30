@@ -433,23 +433,25 @@ function openModal(uid) {
         ['Status', app.status],
     ];
 
-    const studentIdHTML = app.studentIdDataURL
-        ? `<a href="${app.studentIdDataURL}" target="_blank" rel="noopener">
-               <img src="${app.studentIdDataURL}" alt="School ID" class="max-h-40 rounded-lg border border-gray-600 object-contain mt-1 hover:opacity-80 transition-opacity cursor-zoom-in">
-           </a>`
-        : '—';
+    function imageField(dataURL, alt) {
+        if (!dataURL) return '—';
+        return `<a href="${dataURL}" target="_blank" rel="noopener"><img src="${dataURL}" alt="${alt}" class="max-h-40 rounded-lg border border-gray-600 object-contain mt-1 hover:opacity-80 transition-opacity cursor-zoom-in"></a>`;
+    }
+
+    let extraRows = '';
+    if (app.studentIdDataURL !== undefined) {
+        extraRows += `<div class="flex gap-3"><dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-36 flex-shrink-0 mt-0.5">School ID</dt><dd class="flex-1">${imageField(app.studentIdDataURL, 'School ID')}</dd></div>`;
+    }
+    if (app.paymentReceiptDataURL !== undefined) {
+        extraRows += `<div class="flex gap-3"><dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-36 flex-shrink-0 mt-0.5">Payment Receipt</dt><dd class="flex-1">${imageField(app.paymentReceiptDataURL, 'Payment Receipt')}</dd></div>`;
+    }
 
     document.getElementById('modal-body').innerHTML =
         fields.map(([k, v]) => `
         <div class="flex gap-3">
             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-36 flex-shrink-0 mt-0.5">${k}</dt>
             <dd class="text-white font-bold flex-1 break-words">${k === 'Status' ? statusBadge(v) : (v || '—')}</dd>
-        </div>`).join('') +
-        (app.studentIdDataURL !== undefined ? `
-        <div class="flex gap-3">
-            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-36 flex-shrink-0 mt-0.5">School ID</dt>
-            <dd class="flex-1">${studentIdHTML}</dd>
-        </div>` : '');
+        </div>`).join('') + extraRows;
 
     const actions = document.getElementById('modal-actions');
     actions.innerHTML = '';
