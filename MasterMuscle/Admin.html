@@ -496,7 +496,7 @@ function openModal(uid) {
 
     function imageField(dataURL, alt) {
         if (!dataURL) return '—';
-        return `<a href="${dataURL}" target="_blank" rel="noopener"><img src="${dataURL}" alt="${alt}" class="max-h-40 rounded-lg border border-gray-600 object-contain mt-1 hover:opacity-80 transition-opacity cursor-zoom-in"></a>`;
+        return `<img src="${dataURL}" alt="${alt}" class="max-h-40 rounded-lg border border-gray-600 object-contain mt-1 hover:opacity-80 transition-opacity cursor-zoom-in" onclick="openLightbox(this.src)" />`;
     }
 
     let extraRows = '';
@@ -912,6 +912,31 @@ onAuthStateChanged(auth, async (user) => {
 document.getElementById('logout-btn').addEventListener('click', async () => {
     await signOut(auth);
     window.location.href = 'Login.html';
+});
+</script>
+
+<!-- Lightbox overlay -->
+<div id="lightbox-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;" class="hidden" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Preview" style="max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,0.7);object-fit:contain;" onclick="event.stopPropagation()" />
+  <button onclick="closeLightbox()" style="position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;line-height:1;" aria-label="Close">&times;</button>
+</div>
+<script>
+function openLightbox(src) {
+  const overlay = document.getElementById('lightbox-overlay');
+  document.getElementById('lightbox-img').src = src;
+  overlay.classList.remove('hidden');
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  const overlay = document.getElementById('lightbox-overlay');
+  overlay.classList.add('hidden');
+  overlay.style.display = 'none';
+  document.getElementById('lightbox-img').src = '';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
 });
 </script>
 </body>
