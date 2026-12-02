@@ -965,30 +965,36 @@
             ctx.font = 'bold 20px sans-serif';
             ctx.fillText(name.toUpperCase(), 32, 155);
 
-            // Plan
+            // Plan — truncate if too long to avoid overlap
+            const maxPlanWidth = 220;
             ctx.fillStyle = '#9ca3af';
             ctx.font = '11px sans-serif';
             ctx.fillText('PLAN', 32, 190);
             ctx.fillStyle = '#f87171';
             ctx.font = 'bold 15px sans-serif';
-            ctx.fillText(plan, 32, 210);
+            let planText = plan;
+            while (ctx.measureText(planText).width > maxPlanWidth && planText.length > 4) {
+                planText = planText.slice(0, -1);
+            }
+            if (planText !== plan) planText = planText.trimEnd() + '…';
+            ctx.fillText(planText, 32, 210);
 
-            // Status
+            // Status — fixed to right column at x=310
             ctx.fillStyle = '#9ca3af';
             ctx.font = '11px sans-serif';
-            ctx.fillText('STATUS', 220, 190);
+            ctx.fillText('STATUS', 310, 190);
             ctx.fillStyle = status === 'active' ? '#4ade80' : '#f87171';
             ctx.font = 'bold 15px sans-serif';
-            ctx.fillText(status.toUpperCase(), 220, 210);
+            ctx.fillText(status.toUpperCase(), 310, 210);
 
             // Expiry
             if (expiry) {
                 ctx.fillStyle = '#9ca3af';
                 ctx.font = '11px sans-serif';
-                ctx.fillText('EXPIRES', 32, 248);
+                ctx.fillText('EXPIRES', 32, 252);
                 ctx.fillStyle = '#d1d5db';
                 ctx.font = 'bold 14px sans-serif';
-                ctx.fillText(expiry, 32, 266);
+                ctx.fillText(expiry, 32, 272);
             }
 
             // Watermark
