@@ -229,7 +229,8 @@
                                 <th class="text-left pb-3 pr-4 font-bold">Plan</th>
                                 <th class="text-left pb-3 pr-4 font-bold">Member Since</th>
                                 <th class="text-left pb-3 pr-4 font-bold">Expires</th>
-                                <th class="text-left pb-3 font-bold">Status</th>
+                                <th class="text-left pb-3 pr-4 font-bold">Status</th>
+                                <th class="text-left pb-3 font-bold">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="members-table-body" class="divide-y divide-gray-800/50"></tbody>
@@ -347,6 +348,29 @@
         </div>
         <div id="modal-body" class="px-6 py-5 space-y-4 text-sm"></div>
         <div class="flex gap-3 px-6 py-4 border-t border-gray-800" id="modal-actions"></div>
+    </div>
+</div>
+
+<!-- Member detail modal -->
+<div id="member-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="member-modal-overlay"></div>
+    <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-md shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+            <h3 class="text-white font-black uppercase tracking-widest text-base">Member Details</h3>
+            <button id="member-modal-close" class="text-gray-500 hover:text-white transition-colors p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div id="member-modal-body" class="px-6 py-5 space-y-3 text-sm"></div>
+        <!-- Confirmation prompt (hidden by default) -->
+        <div id="member-confirm-box" class="hidden mx-6 mb-4 bg-zinc-800 border border-yellow-600/60 rounded-xl p-4 space-y-3">
+            <p id="member-confirm-msg" class="text-yellow-300 font-bold text-sm leading-snug"></p>
+            <div class="flex gap-3">
+                <button id="member-confirm-yes" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-xs py-2.5 rounded-lg uppercase tracking-widest transition-all">Yes, proceed</button>
+                <button id="member-confirm-no"  class="flex-1 bg-zinc-700 hover:bg-zinc-600 text-gray-200 font-black text-xs py-2.5 rounded-lg uppercase tracking-widest transition-all">Cancel</button>
+            </div>
+        </div>
+        <div class="flex gap-3 px-6 py-4 border-t border-gray-800" id="member-modal-actions"></div>
     </div>
 </div>
 
@@ -801,7 +825,7 @@ function renderMembers(members) {
 
         // Desktop row
         const tr = document.createElement('tr');
-        tr.className = 'app-row';
+        tr.className = 'app-row cursor-pointer';
         tr.innerHTML = `
             <td class="py-3 pr-4">
                 <p class="text-white font-bold">${name}</p>
@@ -810,12 +834,16 @@ function renderMembers(members) {
             <td class="py-3 pr-4 text-gray-300 font-bold">${planLabel(m.plan)}</td>
             <td class="py-3 pr-4 text-gray-400">${sinceStr}</td>
             <td class="py-3 pr-4">${expBadge}</td>
-            <td class="py-3">${statusBadge('approved')}</td>`;
+            <td class="py-3 pr-4">${statusBadge('approved')}</td>
+            <td class="py-3">
+                <button class="manage-member-btn text-xs font-black uppercase px-3 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-gray-200 transition-all" data-uid="${m.uid}">Manage</button>
+            </td>`;
+        tr.querySelector('.manage-member-btn').addEventListener('click', e => { e.stopPropagation(); openMemberModal(m.uid); });
         tbody.appendChild(tr);
 
         // Mobile card
         const card = document.createElement('div');
-        card.className = 'bg-zinc-800/60 border border-gray-700 rounded-xl p-4';
+        card.className = 'bg-zinc-800/60 border border-gray-700 rounded-xl p-4 cursor-pointer hover:border-gray-500 transition-colors';
         card.innerHTML = `
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
@@ -823,8 +851,10 @@ function renderMembers(members) {
                     <p class="text-gray-500 text-xs truncate">${m.email}</p>
                     <p class="text-gray-500 text-xs mt-0.5">${planLabel(m.plan)} · Since ${sinceStr}</p>
                 </div>
+                <button class="manage-member-btn flex-shrink-0 text-xs font-black uppercase px-3 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-gray-200 transition-all" data-uid="${m.uid}">Manage</button>
             </div>
             <div class="mt-2">${expBadge}</div>`;
+        card.querySelector('.manage-member-btn').addEventListener('click', e => { e.stopPropagation(); openMemberModal(m.uid); });
         cards.appendChild(card);
     });
 }
@@ -868,6 +898,98 @@ async function loadMembers() {
     document.getElementById('members-loading').classList.add('hidden');
     applyMemberFilter();
 }
+
+/* ─── Member modal ─── */
+function openMemberModal(uid) {
+    const m = allMembers.find(x => x.uid === uid);
+    if (!m) return;
+
+    const name    = `${m.firstName || ''} ${m.lastName || ''}`.trim() || m.email;
+    const exp     = expiryDate(m);
+    const expStr  = exp ? exp.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+    const isActive = exp && exp > new Date();
+
+    const body = document.getElementById('member-modal-body');
+    body.innerHTML = [
+        ['Name',        name],
+        ['Email',       m.email],
+        ['Plan',        planLabel(m.plan)],
+        ['Member Since',fmt(m.submittedAt)],
+        ['Expires',     expStr],
+        ['Status',      isActive ? '<span class="text-green-400 font-black uppercase text-xs">Active</span>' : '<span class="text-red-400 font-black uppercase text-xs">Expired / Inactive</span>'],
+    ].map(([k, v]) => `
+        <div class="flex gap-3">
+            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold w-32 flex-shrink-0 mt-0.5">${k}</dt>
+            <dd class="text-white font-bold flex-1 break-words">${v}</dd>
+        </div>`).join('');
+
+    // Reset confirm box
+    const confirmBox = document.getElementById('member-confirm-box');
+    confirmBox.classList.add('hidden');
+
+    // Build action buttons
+    const actions = document.getElementById('member-modal-actions');
+    actions.innerHTML = '';
+
+    if (isActive) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'flex-1 bg-red-900/60 hover:bg-red-900 border border-red-700 text-red-300 hover:text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+        cancelBtn.textContent = 'Cancel Membership';
+        cancelBtn.onclick = () => showMemberConfirm(
+            uid,
+            'Are you sure you want to cancel this membership? The member will lose active status immediately.',
+            async () => {
+                await updateDoc(doc(db, 'users', uid), { membershipStatus: 'none' });
+                await updateDoc(doc(db, 'membershipApplications', uid), { status: 'rejected' });
+                const app = allApps.find(a => a.uid === uid);
+                if (app) app.status = 'rejected';
+                allMembers = allApps.filter(a => a.status === 'approved');
+                closeMemberModal();
+                toast('Membership cancelled.', 'ok');
+                applyMemberFilter();
+            }
+        );
+        actions.appendChild(cancelBtn);
+    } else {
+        const renewBtn = document.createElement('button');
+        renewBtn.className = 'flex-1 bg-green-700 hover:bg-green-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all';
+        renewBtn.textContent = 'Renew Membership';
+        renewBtn.onclick = () => showMemberConfirm(
+            uid,
+            'Are you sure you want to renew this membership? This will mark the member as active again.',
+            async () => {
+                await updateDoc(doc(db, 'users', uid), { membershipStatus: 'active' });
+                await updateDoc(doc(db, 'membershipApplications', uid), { status: 'approved' });
+                const app = allApps.find(a => a.uid === uid);
+                if (app) app.status = 'approved';
+                allMembers = allApps.filter(a => a.status === 'approved');
+                membersLoaded = false;
+                closeMemberModal();
+                toast('Membership renewed.', 'ok');
+                loadMembers();
+            }
+        );
+        actions.appendChild(renewBtn);
+    }
+
+    document.getElementById('member-modal').classList.remove('hidden');
+}
+
+function showMemberConfirm(uid, message, onConfirm) {
+    const confirmBox = document.getElementById('member-confirm-box');
+    document.getElementById('member-confirm-msg').textContent = message;
+    confirmBox.classList.remove('hidden');
+    document.getElementById('member-confirm-yes').onclick = onConfirm;
+    document.getElementById('member-confirm-no').onclick  = () => confirmBox.classList.add('hidden');
+}
+
+function closeMemberModal() {
+    document.getElementById('member-modal').classList.add('hidden');
+    document.getElementById('member-confirm-box').classList.add('hidden');
+}
+
+document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
+document.getElementById('member-modal-overlay').addEventListener('click', closeMemberModal);
 
 /* ─── Auth & init ─── */
 onAuthStateChanged(auth, async (user) => {
