@@ -231,10 +231,17 @@
                             class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
                     </div>
 
-                    <div class="mt-6">
-                        <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Emergency Contact Name &amp; Number</label>
-                        <input id="emergency" type="text" placeholder="Maria Dela Cruz — 09xxxxxxxxx"
-                            class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Emergency Contact Name</label>
+                            <input id="emergency-name" type="text" placeholder="Maria Dela Cruz"
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">Emergency Contact Number</label>
+                            <input id="emergency-number" type="tel" placeholder="09xxxxxxxxx"
+                                class="w-full bg-white border border-gray-300 rounded-lg py-3 px-4 text-black font-bold placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-700 transition-all">
+                        </div>
                     </div>
 
                     <div class="mt-6">
@@ -685,7 +692,8 @@
             const dob       = document.getElementById('dob').value;
             const sex       = document.getElementById('sex').value;
             const address   = document.getElementById('address').value.trim();
-            const emergency = document.getElementById('emergency').value.trim();
+            const emergencyName   = document.getElementById('emergency-name').value.trim();
+            const emergencyNumber = document.getElementById('emergency-number').value.trim();
             const health    = document.getElementById('health').value.trim();
             const agree     = document.getElementById('agree').checked;
 
@@ -702,7 +710,8 @@
             const appData = {
                 uid: currentUser.uid,
                 firstName, lastName, email, phone, dob, sex, address,
-                emergencyContact: emergency,
+                emergencyContactName:   emergencyName,
+                emergencyContactNumber: emergencyNumber,
                 healthNotes: health,
                 plan: finalPlan,
                 status: 'pending',
