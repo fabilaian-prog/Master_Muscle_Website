@@ -218,7 +218,23 @@
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
                         <div>
                             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Full Name</dt>
-                            <dd id="detail-name" class="text-white font-bold">—</dd>
+                            <dd>
+                                <div id="name-display" class="flex items-center gap-2 cursor-pointer" onclick="document.getElementById('name-display').classList.add('hidden');document.getElementById('name-edit-row').classList.add('active');">
+                                    <span id="detail-name" class="text-white font-bold">—</span>
+                                    <span class="edit-hint text-gray-500 text-xs font-bold flex items-center gap-1 hover:text-red-400 transition-colors"><i class="fa-solid fa-pen text-[10px]"></i> Edit</span>
+                                </div>
+                                <div id="name-edit-row" class="mt-1" style="display:none;">
+                                    <div class="flex gap-2 flex-wrap">
+                                        <input id="name-first-input" type="text" placeholder="First name" class="bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600 w-full sm:w-auto sm:flex-1">
+                                        <input id="name-last-input"  type="text" placeholder="Last name"  class="bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600 w-full sm:w-auto sm:flex-1">
+                                    </div>
+                                    <div class="flex gap-2 mt-2">
+                                        <button id="name-save-btn"   class="bg-red-700 hover:bg-red-800 text-white text-xs font-black px-4 py-2 rounded-lg transition-all">Save</button>
+                                        <button id="name-cancel-btn" class="text-gray-500 hover:text-white text-xs font-bold px-3 py-2 transition-all">Cancel</button>
+                                    </div>
+                                    <p id="name-feedback" class="hidden text-xs font-bold mt-1"></p>
+                                </div>
+                            </dd>
                         </div>
                         <div>
                             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Email</dt>
@@ -341,11 +357,25 @@
                                 Contact the Gym
                             </a>
                         </li>
+                        <li id="card-action" class="hidden">
+                            <button id="download-card-btn"
+                                class="w-full flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-id-card text-red-500 w-5 text-center"></i>
+                                Download Membership Card
+                            </button>
+                        </li>
                         <li id="cancel-action" class="hidden">
                             <button id="cancel-membership-btn"
                                 class="w-full flex items-center gap-3 text-sm font-bold text-red-400 hover:text-white bg-zinc-800 hover:bg-red-900/30 px-4 py-3 rounded-xl transition-all">
                                 <i class="fa-solid fa-circle-xmark text-red-500 w-5 text-center"></i>
                                 Cancel Membership
+                            </button>
+                        </li>
+                        <li>
+                            <button id="delete-account-btn"
+                                class="w-full flex items-center gap-3 text-sm font-bold text-gray-500 hover:text-red-400 bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-trash text-gray-600 w-5 text-center"></i>
+                                Delete Account
                             </button>
                         </li>
                         <li>
@@ -389,6 +419,47 @@
         </div>
     </div>
 
+    <!-- Delete Account Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="delete-modal-overlay"></div>
+        <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-sm shadow-2xl">
+            <div class="px-6 py-5">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="bg-red-700/20 p-2.5 rounded-xl flex-shrink-0">
+                        <i class="fa-solid fa-skull text-red-500"></i>
+                    </div>
+                    <h3 class="text-white font-black uppercase tracking-widest text-sm">Delete Account?</h3>
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed mb-2">This is <span class="text-white font-black">permanent</span>. Your account, membership data, and application history will be deleted and cannot be recovered.</p>
+                <p class="text-gray-500 text-xs mb-4">Type <span class="text-red-400 font-black">DELETE</span> to confirm.</p>
+                <input id="delete-confirm-input" type="text" placeholder="DELETE" class="w-full bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 mb-4 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600">
+                <p id="delete-feedback" class="hidden text-xs font-bold mb-3"></p>
+                <div class="flex gap-3">
+                    <button id="delete-modal-no"  class="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-gray-700 text-gray-300 font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">Cancel</button>
+                    <button id="delete-modal-yes" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Membership Card Modal -->
+    <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="card-modal-overlay"></div>
+        <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-sm shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+                <h3 class="text-white font-black uppercase tracking-widest text-sm">Membership Card</h3>
+                <button id="card-modal-close" class="text-gray-500 hover:text-white transition-colors p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="px-6 py-5 flex flex-col items-center gap-4">
+                <canvas id="membership-canvas" width="560" height="320" class="w-full rounded-xl border border-gray-700"></canvas>
+                <a id="card-download-link" href="#" download="MasterMuscle-Membership-Card.png"
+                    class="w-full flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">
+                    <i class="fa-solid fa-download"></i> Download Card
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-black border-t border-gray-900 py-6 mt-auto">
         <div class="max-w-screen-xl mx-auto px-4 text-center">
@@ -399,9 +470,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword }
+        import { onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword, updateProfile, deleteUser }
             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { doc, getDoc, setDoc, updateDoc, serverTimestamp }
+        import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp }
             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         /* ── Helpers ── */
@@ -509,6 +580,8 @@
                 ? `${userData.firstName} ${userData.lastName}`
                 : (user.displayName || '—');
             document.getElementById('detail-name').textContent = fullName;
+            document.getElementById('name-first-input').value = userData.firstName || '';
+            document.getElementById('name-last-input').value  = userData.lastName  || '';
             document.getElementById('detail-email').textContent = user.email || '—';
             const phoneVal = userData.phone || '';
             document.getElementById('detail-phone').textContent = phoneVal || '—';
@@ -557,9 +630,14 @@
                 membershipBlock.parentElement.prepend(banner);
             }
 
-            // ── Show cancel button for active members ──
+            // ── Show cancel + card buttons for active members ──
             if (effectiveStatus === 'active') {
                 document.getElementById('cancel-action').classList.remove('hidden');
+                const cardBtn = document.getElementById('download-card-btn');
+                cardBtn.dataset.expiry = expiry
+                    ? expiry.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })
+                    : '';
+                document.getElementById('card-action').classList.remove('hidden');
             }
 
             const statusConfig = {
@@ -785,6 +863,196 @@
             } catch {
                 yesBtn.disabled = false; yesBtn.textContent = 'Yes, Cancel';
                 alert('Something went wrong. Please try again.');
+            }
+        });
+
+        // ── Name inline edit ──
+        document.getElementById('name-cancel-btn').addEventListener('click', () => {
+            document.getElementById('name-display').classList.remove('hidden');
+            document.getElementById('name-edit-row').style.display = 'none';
+            document.getElementById('name-feedback').classList.add('hidden');
+        });
+        document.getElementById('name-save-btn').addEventListener('click', async () => {
+            const first   = document.getElementById('name-first-input').value.trim();
+            const last    = document.getElementById('name-last-input').value.trim();
+            const saveBtn = document.getElementById('name-save-btn');
+            const fb      = document.getElementById('name-feedback');
+            if (!first) {
+                fb.textContent = 'First name is required.';
+                fb.className   = 'text-xs font-bold mt-1 text-red-400';
+                fb.classList.remove('hidden'); return;
+            }
+            saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+            try {
+                await updateDoc(doc(db, 'users', currentUser.uid), { firstName: first, lastName: last });
+                await updateProfile(currentUser, { displayName: `${first} ${last}`.trim() });
+                const display = `${first} ${last}`.trim();
+                document.getElementById('detail-name').textContent = display;
+                document.getElementById('welcome-name').textContent = `Welcome back, ${display}`;
+                document.getElementById('dropdown-name').textContent = display;
+                document.getElementById('drawer-name').textContent   = display;
+                document.getElementById('name-display').classList.remove('hidden');
+                document.getElementById('name-edit-row').style.display = 'none';
+                fb.textContent = '✓ Name updated.';
+                fb.className   = 'text-xs font-bold mt-1 text-green-400';
+                fb.classList.remove('hidden');
+                setTimeout(() => fb.classList.add('hidden'), 3000);
+            } catch {
+                fb.textContent = 'Failed to save. Try again.';
+                fb.className   = 'text-xs font-bold mt-1 text-red-400';
+                fb.classList.remove('hidden');
+            } finally {
+                saveBtn.disabled = false; saveBtn.textContent = 'Save';
+            }
+        });
+
+        // ── Download Membership Card ──
+        function drawMembershipCard(name, plan, expiry, status) {
+            const canvas = document.getElementById('membership-canvas');
+            const ctx    = canvas.getContext('2d');
+            const W = 560, H = 320;
+
+            // Background
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, W, H, 20);
+            ctx.fill();
+
+            // Red accent bar
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(0, 0, 8, H);
+
+            // Logo placeholder circle
+            ctx.fillStyle = '#27272a';
+            ctx.beginPath();
+            ctx.arc(60, 60, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ef4444';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('MM', 60, 68);
+
+            // Gym name
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('MASTER MUSCLE', 108, 52);
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('OFFICIAL MEMBERSHIP CARD', 108, 72);
+
+            // Divider
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(32, 100); ctx.lineTo(W - 32, 100); ctx.stroke();
+
+            // Member name
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('MEMBER NAME', 32, 130);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(name.toUpperCase(), 32, 155);
+
+            // Plan
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('PLAN', 32, 190);
+            ctx.fillStyle = '#f87171';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText(plan, 32, 210);
+
+            // Status
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('STATUS', 220, 190);
+            ctx.fillStyle = status === 'active' ? '#4ade80' : '#f87171';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText(status.toUpperCase(), 220, 210);
+
+            // Expiry
+            if (expiry) {
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '11px sans-serif';
+                ctx.fillText('EXPIRES', 32, 248);
+                ctx.fillStyle = '#d1d5db';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillText(expiry, 32, 266);
+            }
+
+            // Watermark
+            ctx.fillStyle = 'rgba(185,28,28,0.08)';
+            ctx.font = 'bold 90px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('MM', W - 20, H - 10);
+
+            // Bottom label
+            ctx.fillStyle = '#374151';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('mastermuscle.gym', 32, H - 18);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        const cardModal = document.getElementById('card-modal');
+        document.getElementById('download-card-btn').addEventListener('click', () => {
+            const btn    = document.getElementById('download-card-btn');
+            const name   = document.getElementById('detail-name').textContent || 'Member';
+            const plan   = document.getElementById('app-plan').textContent    || '—';
+            const expTxt = btn.dataset.expiry || null;
+            const dataURL = drawMembershipCard(name, plan, expTxt, 'active');
+            document.getElementById('card-download-link').href = dataURL;
+            cardModal.classList.remove('hidden');
+            cardModal.classList.add('flex');
+        });
+        document.getElementById('card-modal-close').addEventListener('click', () => {
+            cardModal.classList.add('hidden'); cardModal.classList.remove('flex');
+        });
+        document.getElementById('card-modal-overlay').addEventListener('click', () => {
+            cardModal.classList.add('hidden'); cardModal.classList.remove('flex');
+        });
+
+        // ── Delete Account ──
+        const deleteModal = document.getElementById('delete-modal');
+        document.getElementById('delete-account-btn').addEventListener('click', () => {
+            document.getElementById('delete-confirm-input').value = '';
+            document.getElementById('delete-feedback').classList.add('hidden');
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        });
+        document.getElementById('delete-modal-no').addEventListener('click', () => {
+            deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex');
+        });
+        document.getElementById('delete-modal-overlay').addEventListener('click', () => {
+            deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex');
+        });
+        document.getElementById('delete-modal-yes').addEventListener('click', async () => {
+            const input   = document.getElementById('delete-confirm-input').value.trim();
+            const fb      = document.getElementById('delete-feedback');
+            const yesBtn  = document.getElementById('delete-modal-yes');
+            if (input !== 'DELETE') {
+                fb.textContent = 'Type DELETE exactly (all caps) to confirm.';
+                fb.className   = 'text-xs font-bold mb-3 text-red-400';
+                fb.classList.remove('hidden'); return;
+            }
+            yesBtn.disabled = true; yesBtn.textContent = 'Deleting…';
+            try {
+                // Delete Firestore docs first
+                await deleteDoc(doc(db, 'membershipApplications', currentUser.uid));
+                await deleteDoc(doc(db, 'users', currentUser.uid));
+                // Delete the Firebase Auth account
+                await deleteUser(currentUser);
+                window.location.href = 'Homepage.html';
+            } catch (err) {
+                if (err.code === 'auth/requires-recent-login') {
+                    fb.textContent = 'Session expired. Please sign out, sign back in, then try again.';
+                } else {
+                    fb.textContent = 'Failed to delete account. Try again.';
+                }
+                fb.className = 'text-xs font-bold mb-3 text-red-400';
+                fb.classList.remove('hidden');
+                yesBtn.disabled = false; yesBtn.textContent = 'Delete';
             }
         });
     </script>
