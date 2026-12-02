@@ -53,6 +53,10 @@
         }
         #phone-edit-row { display: none; }
         #phone-edit-row.active { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        #pw-edit-row { display: none; }
+        #pw-edit-row.active { display: flex; flex-direction: column; gap: 0.5rem; }
+        #cancel-modal { display: none; }
+        #cancel-modal.open { display: flex; }
 
         /* ── Profile dropdown — keep on screen on small viewports ── */
         @media (max-width: 640px) {
@@ -220,6 +224,26 @@
                             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Email</dt>
                             <dd id="detail-email" class="text-white font-bold break-all">—</dd>
                         </div>
+                        <!-- Password change -->
+                        <div class="sm:col-span-2">
+                            <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Password</dt>
+                            <dd>
+                                <div id="pw-display" class="flex items-center gap-2 cursor-pointer" onclick="document.getElementById('pw-display').classList.add('hidden');document.getElementById('pw-edit-row').classList.add('active');">
+                                    <span class="text-white font-bold tracking-widest">••••••••</span>
+                                    <span class="edit-hint text-gray-500 text-xs font-bold flex items-center gap-1 hover:text-red-400 transition-colors"><i class="fa-solid fa-pen text-[10px]"></i> Change</span>
+                                </div>
+                                <div id="pw-edit-row">
+                                    <input id="pw-current"  type="password" placeholder="Current password"           class="w-full bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600">
+                                    <input id="pw-new"      type="password" placeholder="New password (min 6 chars)" class="w-full bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600">
+                                    <input id="pw-confirm"  type="password" placeholder="Confirm new password"       class="w-full bg-zinc-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-700 transition-colors placeholder-gray-600">
+                                    <div class="flex gap-2">
+                                        <button id="pw-save-btn"   class="bg-red-700 hover:bg-red-800 text-white text-xs font-black px-4 py-2 rounded-lg transition-all">Save</button>
+                                        <button id="pw-cancel-btn" class="text-gray-500 hover:text-white text-xs font-bold px-3 py-2 transition-all">Cancel</button>
+                                    </div>
+                                    <p id="pw-feedback" class="hidden text-xs font-bold mt-1"></p>
+                                </div>
+                            </dd>
+                        </div>
                         <div>
                             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Phone</dt>
                             <!-- Display mode -->
@@ -269,15 +293,33 @@
                             <dd id="app-status" class="font-black uppercase">—</dd>
                         </div>
                     </dl>
+                    <!-- Receipt link -->
+                    <div id="receipt-row" class="hidden mt-4 pt-4 border-t border-gray-800">
+                        <a id="receipt-link" href="#" target="_blank" class="inline-flex items-center gap-2 text-xs font-bold text-red-400 hover:text-red-300 transition-colors">
+                            <i class="fa-solid fa-receipt"></i> View Payment Receipt
+                        </a>
+                    </div>
                 </div>
 
             </div>
 
-            <!-- Right column: Quick actions -->
+            <!-- Right column: Activity + Quick actions -->
             <div class="space-y-5">
+
+                <!-- Activity feed (shown when there is at least one event) -->
+                <div id="history-card" class="hidden bg-zinc-900 border border-gray-800 rounded-2xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-red-700/20 p-2.5 rounded-xl">
+                            <i class="fa-solid fa-clock-rotate-left text-red-500"></i>
+                        </div>
+                        <h3 class="text-white font-black uppercase tracking-widest text-sm">Activity</h3>
+                    </div>
+                    <ul id="history-list" class="space-y-3 text-xs"></ul>
+                </div>
+
                 <div class="bg-zinc-900 border border-gray-800 rounded-2xl p-6">
                     <h3 class="text-white font-black uppercase tracking-widest text-sm mb-5">Quick Actions</h3>
-                    <ul class="space-y-3">
+                    <ul class="space-y-3" id="quick-actions-list">
                         <li>
                             <a href="MembershipApply.html"
                                 class="flex items-center gap-3 text-sm font-bold text-gray-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-xl transition-all">
@@ -298,6 +340,13 @@
                                 <i class="fa-solid fa-phone text-red-500 w-5 text-center"></i>
                                 Contact the Gym
                             </a>
+                        </li>
+                        <li id="cancel-action" class="hidden">
+                            <button id="cancel-membership-btn"
+                                class="w-full flex items-center gap-3 text-sm font-bold text-red-400 hover:text-white bg-zinc-800 hover:bg-red-900/30 px-4 py-3 rounded-xl transition-all">
+                                <i class="fa-solid fa-circle-xmark text-red-500 w-5 text-center"></i>
+                                Cancel Membership
+                            </button>
                         </li>
                         <li>
                             <button id="logout-btn-side"
@@ -320,6 +369,26 @@
         </div>
     </main>
 
+    <!-- Cancel Membership Confirmation Modal -->
+    <div id="cancel-modal" class="fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="cancel-modal-overlay"></div>
+        <div class="relative bg-zinc-900 border border-gray-700 rounded-2xl w-full max-w-sm shadow-2xl">
+            <div class="px-6 py-5">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="bg-red-700/20 p-2.5 rounded-xl flex-shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                    </div>
+                    <h3 class="text-white font-black uppercase tracking-widest text-sm">Cancel Membership?</h3>
+                </div>
+                <p class="text-gray-400 text-sm leading-relaxed mb-5">Your active membership will be cancelled immediately. You can re-apply at any time by submitting a new application.</p>
+                <div class="flex gap-3">
+                    <button id="cancel-modal-no"  class="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-gray-700 text-gray-300 font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">Keep It</button>
+                    <button id="cancel-modal-yes" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-black text-sm py-3 rounded-lg uppercase tracking-widest transition-all">Yes, Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-black border-t border-gray-900 py-6 mt-auto">
         <div class="max-w-screen-xl mx-auto px-4 text-center">
@@ -330,8 +399,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { onAuthStateChanged, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { doc, getDoc, setDoc, updateDoc, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        /* ── Helpers ── */
+        function fmtDate(ts) {
+            if (!ts?.toDate) return null;
+            return ts.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        function expiryFromApp(app) {
+            if (!app?.submittedAt?.toDate) return null;
+            const d = new Date(app.submittedAt.toDate());
+            d.setMonth(d.getMonth() + (app.plan?.startsWith('yearly') ? 12 : 1));
+            return d;
+        }
 
         /* ── Cached avatar helper ── */
         async function setAvatar(imgEl, initialsEl, photoURL, displayName, email) {
@@ -388,7 +471,7 @@
             // Welcome text
             document.getElementById('welcome-name').textContent = `Welcome back, ${user.displayName || user.email}`;
 
-            // Fetch Firestore user doc — create it if it doesn't exist (e.g. account made before Firestore was wired up)
+            // Fetch Firestore user doc — create if missing
             const userRef = doc(db, 'users', user.uid);
             let userData = {};
             const userSnap = await getDoc(userRef);
@@ -416,6 +499,11 @@
                 if (drawerAdmin) { drawerAdmin.classList.remove('hidden'); drawerAdmin.classList.add('flex'); }
             }
 
+            // ── Hide password change for OAuth users (no email/password credential) ──
+            if (!user.providerData.some(p => p.providerId === 'password')) {
+                document.getElementById('pw-display').closest('.sm\\:col-span-2').classList.add('hidden');
+            }
+
             // Account details
             const fullName = userData.firstName
                 ? `${userData.firstName} ${userData.lastName}`
@@ -435,9 +523,37 @@
             const status = userData.membershipStatus || 'none';
             const membershipBlock = document.getElementById('membership-block');
 
-            // Check if user has a prior application (to decide Apply vs Renew CTA)
-            const prevAppSnap = await getDoc(doc(db, 'membershipApplications', user.uid));
-            const hasPriorApp = prevAppSnap.exists() && prevAppSnap.data().status === 'rejected';
+            // Fetch application doc
+            const appSnap = await getDoc(doc(db, 'membershipApplications', user.uid));
+            const appData  = appSnap.exists() ? appSnap.data() : null;
+            const hasPriorApp = appData && appData.status === 'rejected';
+
+            // ── Expiry calculation ──
+            const expiry = appData ? expiryFromApp(appData) : null;
+            const now    = new Date();
+            const daysLeft = expiry ? Math.ceil((expiry - now) / (1000 * 60 * 60 * 24)) : null;
+
+            // ── Renewal warning banner ──
+            if (status === 'active' && expiry && daysLeft !== null && daysLeft <= 14) {
+                const expiryStr = expiry.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+                const isExpired = daysLeft <= 0;
+                const banner = document.createElement('div');
+                banner.className = isExpired
+                    ? 'mb-6 bg-red-900/40 border border-red-700/60 rounded-xl px-5 py-4 flex items-start gap-3'
+                    : 'mb-6 bg-orange-900/30 border border-orange-600/50 rounded-xl px-5 py-4 flex items-start gap-3';
+                banner.innerHTML = `
+                    <i class="fa-solid fa-bell ${isExpired ? 'text-red-400' : 'text-orange-400'} text-lg mt-0.5 flex-shrink-0"></i>
+                    <div>
+                        <p class="${isExpired ? 'text-red-300' : 'text-orange-300'} font-black text-sm uppercase tracking-widest mb-1">${isExpired ? 'Membership Expired' : `Expiring in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}</p>
+                        <p class="text-gray-300 text-sm leading-relaxed">${isExpired ? `Your membership expired on ${expiryStr}.` : `Your membership expires on ${expiryStr}.`} <a href="MembershipApply.html" class="font-black text-white underline hover:text-red-300 transition-colors">Renew now →</a></p>
+                    </div>`;
+                membershipBlock.parentElement.prepend(banner);
+            }
+
+            // ── Show cancel button for active members ──
+            if (status === 'active') {
+                document.getElementById('cancel-action').classList.remove('hidden');
+            }
 
             const statusConfig = {
                 none:    hasPriorApp
@@ -457,22 +573,58 @@
                 ${cfg.cta}
             `;
 
-            if (status !== 'none') {
-                const appSnap = prevAppSnap; // already fetched above
-                if (appSnap.exists()) {
-                    const app = appSnap.data();
-                    document.getElementById('application-card').classList.remove('hidden');
-                    const planLabels = { monthly_regular: 'Monthly — Regular (₱800/mo)', monthly_student: 'Monthly — Student (₱600/mo)', yearly: 'Yearly Subscription (₱500–₱400/mo)' };
-                    document.getElementById('app-plan').textContent = planLabels[app.plan] || app.plan;
-                    if (app.submittedAt?.toDate) {
-                        document.getElementById('app-submitted').textContent =
-                            app.submittedAt.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
-                    }
-                    const appStatusEl = document.getElementById('app-status');
-                    const appStatusColors = { pending: 'text-yellow-400', approved: 'text-green-400', rejected: 'text-red-400' };
-                    appStatusEl.textContent = app.status || '—';
-                    appStatusEl.className = `font-black uppercase ${appStatusColors[app.status] || 'text-gray-300'}`;
+            // ── Application Details Card ──
+            if (appData) {
+                document.getElementById('application-card').classList.remove('hidden');
+                const planLabels = {
+                    monthly_regular: 'Monthly — Regular (₱800/mo)',
+                    monthly_student: 'Monthly — Student (₱600/mo)',
+                    yearly_regular:  'Yearly — Regular (₱6,000/yr)',
+                    yearly_student:  'Yearly — Student (₱4,800/yr)',
+                    yearly:          'Yearly Subscription (₱500–₱400/mo)'
+                };
+                document.getElementById('app-plan').textContent = planLabels[appData.plan] || appData.plan;
+                const submittedStr = fmtDate(appData.submittedAt);
+                if (submittedStr) document.getElementById('app-submitted').textContent = submittedStr;
+                const appStatusEl = document.getElementById('app-status');
+                const appStatusColors = { pending: 'text-yellow-400', approved: 'text-green-400', rejected: 'text-red-400' };
+                appStatusEl.textContent = appData.status || '—';
+                appStatusEl.className   = `font-black uppercase ${appStatusColors[appData.status] || 'text-gray-300'}`;
+
+                // Receipt link
+                if (appData.paymentReceiptDataURL) {
+                    const receiptRow  = document.getElementById('receipt-row');
+                    const receiptLink = document.getElementById('receipt-link');
+                    receiptLink.href  = appData.paymentReceiptDataURL;
+                    receiptRow.classList.remove('hidden');
                 }
+            }
+
+            // ── Activity / History feed ──
+            const events = [];
+            if (appData) {
+                if (appData.submittedAt) events.push({ ts: appData.submittedAt, label: 'Application submitted',              color: 'text-gray-400',  icon: 'fa-file-lines' });
+                if (appData.approvedAt)  events.push({ ts: appData.approvedAt,  label: 'Membership approved by staff',       color: 'text-green-400', icon: 'fa-circle-check' });
+                if (appData.rejectedAt)  events.push({ ts: appData.rejectedAt,  label: 'Application rejected',              color: 'text-red-400',   icon: 'fa-circle-xmark' });
+                if (appData.cancelledAt) events.push({ ts: appData.cancelledAt, label: 'Membership cancelled',              color: 'text-orange-400',icon: 'fa-ban' });
+            }
+            if (events.length) {
+                events.sort((a, b) => (b.ts?.toDate?.() || 0) - (a.ts?.toDate?.() || 0));
+                const historyCard = document.getElementById('history-card');
+                const historyList = document.getElementById('history-list');
+                historyCard.classList.remove('hidden');
+                historyList.innerHTML = events.map(ev => {
+                    const dateStr = ev.ts?.toDate
+                        ? ev.ts.toDate().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+                        : '—';
+                    return `<li class="flex items-start gap-2.5">
+                        <i class="fa-solid ${ev.icon} ${ev.color} mt-0.5 w-4 text-center flex-shrink-0"></i>
+                        <div class="min-w-0">
+                            <p class="text-gray-200 font-bold">${ev.label}</p>
+                            <p class="text-gray-600 mt-0.5">${dateStr}</p>
+                        </div>
+                    </li>`;
+                }).join('');
             }
         });
 
@@ -488,13 +640,10 @@
         document.getElementById('nav-logout-btn').addEventListener('click', doSignOut);
         document.getElementById('logout-btn-side').addEventListener('click', doSignOut);
 
-        // ── Drawer populate (drawer-profile always visible on Dashboard since user is always logged in) ──
-        // Populated inside onAuthStateChanged above when user is set
-
         // ── Drawer toggle ──
-        const drawer = document.getElementById('mobile-drawer');
+        const drawer  = document.getElementById('mobile-drawer');
         const overlay = document.getElementById('drawer-overlay');
-        function openDrawer() { drawer.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function openDrawer()  { drawer.classList.add('open');    overlay.classList.add('open');    document.body.style.overflow = 'hidden'; }
         function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
         document.getElementById('drawer-open').addEventListener('click', openDrawer);
         document.getElementById('drawer-close').addEventListener('click', closeDrawer);
@@ -502,8 +651,8 @@
         document.getElementById('drawer-logout-btn').addEventListener('click', doSignOut);
 
         // ── Phone inline edit ──
-        const phoneDisplay = document.getElementById('phone-display');
-        const phoneEditRow = document.getElementById('phone-edit-row');
+        const phoneDisplay  = document.getElementById('phone-display');
+        const phoneEditRow  = document.getElementById('phone-edit-row');
         const phoneFeedback = document.getElementById('phone-feedback');
 
         phoneDisplay.addEventListener('click', () => {
@@ -511,34 +660,116 @@
             phoneEditRow.classList.add('active');
             document.getElementById('phone-input').focus();
         });
-
         document.getElementById('phone-cancel-btn').addEventListener('click', () => {
             phoneDisplay.classList.remove('hidden');
             phoneEditRow.classList.remove('active');
             phoneFeedback.classList.add('hidden');
         });
-
         document.getElementById('phone-save-btn').addEventListener('click', async () => {
-            const val = document.getElementById('phone-input').value.trim();
+            const val     = document.getElementById('phone-input').value.trim();
             const saveBtn = document.getElementById('phone-save-btn');
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'Saving…';
+            saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
             try {
                 await updateDoc(doc(db, 'users', currentUser.uid), { phone: val });
                 document.getElementById('detail-phone').textContent = val || '—';
                 phoneDisplay.classList.remove('hidden');
                 phoneEditRow.classList.remove('active');
                 phoneFeedback.textContent = '✓ Phone number saved.';
-                phoneFeedback.className = 'text-xs mt-1 font-bold text-green-400';
+                phoneFeedback.className   = 'text-xs mt-1 font-bold text-green-400';
                 phoneFeedback.classList.remove('hidden');
                 setTimeout(() => phoneFeedback.classList.add('hidden'), 3000);
-            } catch (err) {
+            } catch {
                 phoneFeedback.textContent = 'Failed to save. Try again.';
-                phoneFeedback.className = 'text-xs mt-1 font-bold text-red-400';
+                phoneFeedback.className   = 'text-xs mt-1 font-bold text-red-400';
                 phoneFeedback.classList.remove('hidden');
             } finally {
-                saveBtn.disabled = false;
-                saveBtn.textContent = 'Save';
+                saveBtn.disabled = false; saveBtn.textContent = 'Save';
+            }
+        });
+
+        // ── Password change ──
+        const pwFeedback = document.getElementById('pw-feedback');
+        document.getElementById('pw-cancel-btn').addEventListener('click', () => {
+            document.getElementById('pw-display').classList.remove('hidden');
+            document.getElementById('pw-edit-row').classList.remove('active');
+            ['pw-current','pw-new','pw-confirm'].forEach(id => document.getElementById(id).value = '');
+            pwFeedback.classList.add('hidden');
+        });
+        document.getElementById('pw-save-btn').addEventListener('click', async () => {
+            const current  = document.getElementById('pw-current').value;
+            const newPw    = document.getElementById('pw-new').value;
+            const confirm  = document.getElementById('pw-confirm').value;
+            const saveBtn  = document.getElementById('pw-save-btn');
+
+            pwFeedback.classList.add('hidden');
+            if (!current || !newPw || !confirm) {
+                pwFeedback.textContent = 'Please fill in all three fields.';
+                pwFeedback.className   = 'text-xs font-bold mt-1 text-red-400';
+                pwFeedback.classList.remove('hidden'); return;
+            }
+            if (newPw.length < 6) {
+                pwFeedback.textContent = 'New password must be at least 6 characters.';
+                pwFeedback.className   = 'text-xs font-bold mt-1 text-red-400';
+                pwFeedback.classList.remove('hidden'); return;
+            }
+            if (newPw !== confirm) {
+                pwFeedback.textContent = 'Passwords do not match.';
+                pwFeedback.className   = 'text-xs font-bold mt-1 text-red-400';
+                pwFeedback.classList.remove('hidden'); return;
+            }
+
+            saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+            try {
+                const credential = EmailAuthProvider.credential(currentUser.email, current);
+                await reauthenticateWithCredential(currentUser, credential);
+                await updatePassword(currentUser, newPw);
+                pwFeedback.textContent = '✓ Password updated successfully.';
+                pwFeedback.className   = 'text-xs font-bold mt-1 text-green-400';
+                pwFeedback.classList.remove('hidden');
+                ['pw-current','pw-new','pw-confirm'].forEach(id => document.getElementById(id).value = '');
+                setTimeout(() => {
+                    document.getElementById('pw-display').classList.remove('hidden');
+                    document.getElementById('pw-edit-row').classList.remove('active');
+                    pwFeedback.classList.add('hidden');
+                }, 2500);
+            } catch (err) {
+                const msg = err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
+                    ? 'Current password is incorrect.'
+                    : 'Failed to update password. Try again.';
+                pwFeedback.textContent = msg;
+                pwFeedback.className   = 'text-xs font-bold mt-1 text-red-400';
+                pwFeedback.classList.remove('hidden');
+            } finally {
+                saveBtn.disabled = false; saveBtn.textContent = 'Save';
+            }
+        });
+
+        // ── Cancel Membership ──
+        const cancelModal = document.getElementById('cancel-modal');
+        document.getElementById('cancel-membership-btn').addEventListener('click', () => {
+            cancelModal.classList.add('open');
+        });
+        document.getElementById('cancel-modal-no').addEventListener('click', () => {
+            cancelModal.classList.remove('open');
+        });
+        document.getElementById('cancel-modal-overlay').addEventListener('click', () => {
+            cancelModal.classList.remove('open');
+        });
+        document.getElementById('cancel-modal-yes').addEventListener('click', async () => {
+            const yesBtn = document.getElementById('cancel-modal-yes');
+            yesBtn.disabled = true; yesBtn.textContent = 'Cancelling…';
+            try {
+                await updateDoc(doc(db, 'users', currentUser.uid), { membershipStatus: 'none' });
+                await updateDoc(doc(db, 'membershipApplications', currentUser.uid), {
+                    status: 'rejected',
+                    cancelledAt: serverTimestamp()
+                });
+                cancelModal.classList.remove('open');
+                // Reload page to reflect the cancelled state
+                window.location.reload();
+            } catch {
+                yesBtn.disabled = false; yesBtn.textContent = 'Yes, Cancel';
+                alert('Something went wrong. Please try again.');
             }
         });
     </script>

@@ -384,7 +384,7 @@
 import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-    collection, getDocs, doc, getDoc, updateDoc, setDoc, orderBy, query
+    collection, getDocs, doc, getDoc, updateDoc, setDoc, orderBy, query, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ─── Helpers ─── */
@@ -627,7 +627,10 @@ function closeModal() { document.getElementById('detail-modal').classList.add('h
 /* ─── Update application status ─── */
 async function updateStatus(uid, status, subject = '', message = '') {
     try {
-        await updateDoc(doc(db, 'membershipApplications', uid), { status });
+        const tsField = status === 'approved' ? { approvedAt: serverTimestamp() }
+                      : status === 'rejected'  ? { rejectedAt: serverTimestamp() }
+                      : {};
+        await updateDoc(doc(db, 'membershipApplications', uid), { status, ...tsField });
         await updateDoc(doc(db, 'users', uid), {
             membershipStatus: status === 'approved' ? 'active' : (status === 'rejected' ? 'none' : 'pending')
         });
@@ -939,8 +942,8 @@ function openMemberModal(uid) {
             uid,
             'Are you sure you want to cancel this membership? The member will lose active status immediately.',
             async () => {
-                await updateDoc(doc(db, 'users', uid), { membershipStatus: 'none' });
-                await updateDoc(doc(db, 'membershipApplications', uid), { status: 'rejected' });
+            await updateDoc(doc(db, 'users', uid), { membershipStatus: 'none' });
+            await updateDoc(doc(db, 'membershipApplications', uid), { status: 'rejected', cancelledAt: serverTimestamp() });
                 const app = allApps.find(a => a.uid === uid);
                 if (app) app.status = 'rejected';
                 allMembers = allApps.filter(a => a.status === 'approved');
