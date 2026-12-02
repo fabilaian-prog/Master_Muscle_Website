@@ -533,6 +533,13 @@
             const now    = new Date();
             const daysLeft = expiry ? Math.ceil((expiry - now) / (1000 * 60 * 60 * 24)) : null;
 
+            // ── Auto-expire: if active but past due, flip status in Firestore ──
+            if (status === 'active' && expiry && expiry < now) {
+                await updateDoc(doc(db, 'users', user.uid), { membershipStatus: 'expired' });
+                userData.membershipStatus = 'expired';
+            }
+            const effectiveStatus = userData.membershipStatus || 'none';
+
             // ── Renewal warning banner ──
             if (status === 'active' && expiry && daysLeft !== null && daysLeft <= 14) {
                 const expiryStr = expiry.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -551,7 +558,7 @@
             }
 
             // ── Show cancel button for active members ──
-            if (status === 'active') {
+            if (effectiveStatus === 'active') {
                 document.getElementById('cancel-action').classList.remove('hidden');
             }
 
@@ -563,7 +570,7 @@
                 active:  { badge: 'bg-green-800/50 text-green-300',  icon: 'fa-circle-check',         label: 'Active Member',        description: 'Your membership is active. See you at the gym!',                                                  cta: '' },
                 expired: { badge: 'bg-red-900/50 text-red-300',      icon: 'fa-triangle-exclamation', label: 'Membership Expired',   description: 'Your membership has expired. Renew by visiting the gym or applying again.',                        cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Renew Membership →</a>` }
             };
-            const cfg = statusConfig[status] || statusConfig['none'];
+            const cfg = statusConfig[effectiveStatus] || statusConfig['none'];
             membershipBlock.innerHTML = `
                 <div class="flex items-center gap-3 mb-3">
                     <i class="fa-solid ${cfg.icon} text-2xl ${cfg.badge.split(' ')[1]}"></i>

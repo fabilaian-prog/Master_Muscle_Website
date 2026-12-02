@@ -668,10 +668,16 @@ async function updateStatus(uid, status, subject = '', message = '') {
 }
 
 function updateStats() {
+    const now = new Date();
+    const activeCount = allApps.filter(a => {
+        if (a.status !== 'approved') return false;
+        const exp = expiryDate(a);
+        return exp && exp > now;
+    }).length;
     document.getElementById('stat-pending').textContent  = allApps.filter(a => a.status === 'pending').length;
     document.getElementById('stat-approved').textContent = allApps.filter(a => a.status === 'approved').length;
     document.getElementById('stat-rejected').textContent = allApps.filter(a => a.status === 'rejected').length;
-    document.getElementById('stat-total').textContent    = allApps.filter(a => a.status === 'approved').length;
+    document.getElementById('stat-total').textContent    = activeCount;
 }
 
 /* ─── QR Code manager (4 slots) ─── */
@@ -891,9 +897,17 @@ async function loadMembers() {
     document.getElementById('members-list').classList.add('hidden');
     document.getElementById('members-empty').classList.add('hidden');
     try {
-        // Use already-loaded allApps filtered to approved
         allMembers = allApps.filter(a => a.status === 'approved');
         membersLoaded = true;
+
+        // ── Auto-expire: write 'expired' to Firestore for members whose time is up ──
+        const now = new Date();
+        const expiredUids = allMembers
+            .filter(m => { const e = expiryDate(m); return e && e <= now; })
+            .map(m => m.uid);
+        await Promise.all(expiredUids.map(uid =>
+            updateDoc(doc(db, 'users', uid), { membershipStatus: 'expired' })
+        ));
     } catch (e) {
         console.error('Failed to load members:', e);
         toast('Failed to load members.', 'err');
