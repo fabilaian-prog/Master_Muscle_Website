@@ -434,11 +434,18 @@
             // Membership status block
             const status = userData.membershipStatus || 'none';
             const membershipBlock = document.getElementById('membership-block');
+
+            // Check if user has a prior application (to decide Apply vs Renew CTA)
+            const prevAppSnap = await getDoc(doc(db, 'membershipApplications', user.uid));
+            const hasPriorApp = prevAppSnap.exists() && prevAppSnap.data().status === 'rejected';
+
             const statusConfig = {
-                none:    { badge: 'bg-gray-700 text-gray-300',      icon: 'fa-circle-xmark',         label: 'No Membership',        description: 'You have not applied for a membership yet.',                             cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Apply for Membership →</a>` },
-                pending: { badge: 'bg-yellow-800/50 text-yellow-300', icon: 'fa-clock',               label: 'Application Pending',  description: 'Your membership application is under review. Our staff will confirm within 24 hours.', cta: '' },
-                active:  { badge: 'bg-green-800/50 text-green-300',  icon: 'fa-circle-check',         label: 'Active Member',        description: 'Your membership is active. See you at the gym!',                         cta: '' },
-                expired: { badge: 'bg-red-900/50 text-red-300',      icon: 'fa-triangle-exclamation', label: 'Membership Expired',   description: 'Your membership has expired. Renew by visiting the gym or applying again.', cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Renew Membership →</a>` }
+                none:    hasPriorApp
+                    ? { badge: 'bg-orange-900/50 text-orange-300', icon: 'fa-rotate-right',        label: 'Membership Cancelled',  description: 'Your membership has been cancelled. You can renew it by re-applying and completing payment.',    cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Renew Membership →</a>` }
+                    : { badge: 'bg-gray-700 text-gray-300',        icon: 'fa-circle-xmark',        label: 'No Membership',         description: 'You have not applied for a membership yet.',                                                      cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Apply for Membership →</a>` },
+                pending: { badge: 'bg-yellow-800/50 text-yellow-300', icon: 'fa-clock',               label: 'Application Pending',  description: 'Your membership application is under review. Our staff will confirm within 24 hours.',               cta: '' },
+                active:  { badge: 'bg-green-800/50 text-green-300',  icon: 'fa-circle-check',         label: 'Active Member',        description: 'Your membership is active. See you at the gym!',                                                  cta: '' },
+                expired: { badge: 'bg-red-900/50 text-red-300',      icon: 'fa-triangle-exclamation', label: 'Membership Expired',   description: 'Your membership has expired. Renew by visiting the gym or applying again.',                        cta: `<a href="MembershipApply.html" class="inline-block mt-4 bg-red-700 hover:bg-red-800 text-white font-black py-3 px-6 rounded-lg uppercase tracking-widest text-sm transition-all">Renew Membership →</a>` }
             };
             const cfg = statusConfig[status] || statusConfig['none'];
             membershipBlock.innerHTML = `
@@ -451,7 +458,7 @@
             `;
 
             if (status !== 'none') {
-                const appSnap = await getDoc(doc(db, 'membershipApplications', user.uid));
+                const appSnap = prevAppSnap; // already fetched above
                 if (appSnap.exists()) {
                     const app = appSnap.data();
                     document.getElementById('application-card').classList.remove('hidden');
