@@ -450,8 +450,8 @@
             sendLabel.textContent = 'Sending…';
             sendIcon.className = 'fa-solid fa-spinner fa-spin';
 
-            // Use logged-in email as reply_to if available, otherwise fall back to contact field
-            const replyTo = window._loggedInEmail || contact;
+            // Use whatever email/phone is currently in the (editable) contact field
+            const replyTo = contact;
 
             try {
                 const res = await fetch('/api/send_mail.php', {
@@ -478,7 +478,9 @@
                         sendIcon.className = 'fa-solid fa-paper-plane';
                         sendBtn.classList.remove('bg-green-700');
                         sendBtn.classList.add('bg-red-700', 'hover:bg-red-800');
-                        form.reset();
+                        // Clear only the name and message; keep the email/phone
+                        document.getElementById('f-name').value = '';
+                        document.getElementById('f-message').value = '';
                     }, 3000);
                 } else {
                     throw new Error(json.error || 'Unknown error');
@@ -536,15 +538,16 @@
             // Expose logged-in email to the non-module form script
             window._loggedInEmail = user ? user.email : null;
 
-            // Auto-fill and lock the contact email field if logged in
+            // Auto-fill the contact email field if logged in (still editable)
             const contactField = document.getElementById('f-contact');
+            contactField.disabled = false;
             if (user && user.email) {
-                contactField.value    = user.email;
-                contactField.disabled = true;
-            } else {
-                contactField.value    = '';
-                contactField.disabled = false;
+                // Only prefill if the visitor hasn't typed something already
+                if (!contactField.value.trim()) contactField.value = user.email;
+            } else if (contactField.dataset.autofilled === '1') {
+                contactField.value = '';
             }
+            contactField.dataset.autofilled = (user && user.email) ? '1' : '';
 
             const wrap = document.getElementById('nav-auth-wrap');
             if (user) {
