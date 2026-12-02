@@ -219,7 +219,7 @@
                         <div>
                             <dt class="text-gray-500 uppercase tracking-widest text-xs font-bold mb-1">Full Name</dt>
                             <dd>
-                                <div id="name-display" class="flex items-center gap-2 cursor-pointer" onclick="document.getElementById('name-display').classList.add('hidden');document.getElementById('name-edit-row').classList.add('active');">
+                                <div id="name-display" class="flex items-center gap-2 cursor-pointer" onclick="document.getElementById('name-display').classList.add('hidden');document.getElementById('name-edit-row').style.display='block';document.getElementById('name-first-input').focus();">
                                     <span id="detail-name" class="text-white font-bold">—</span>
                                     <span class="edit-hint text-gray-500 text-xs font-bold flex items-center gap-1 hover:text-red-400 transition-colors"><i class="fa-solid fa-pen text-[10px]"></i> Edit</span>
                                 </div>
@@ -577,11 +577,13 @@
 
             // Account details
             const fullName = userData.firstName
-                ? `${userData.firstName} ${userData.lastName}`
+                ? `${userData.firstName} ${userData.lastName || ''}`.trim()
                 : (user.displayName || '—');
             document.getElementById('detail-name').textContent = fullName;
             document.getElementById('name-first-input').value = userData.firstName || '';
             document.getElementById('name-last-input').value  = userData.lastName  || '';
+            document.getElementById('name-first-input').dataset.saved = userData.firstName || '';
+            document.getElementById('name-last-input').dataset.saved  = userData.lastName  || '';
             document.getElementById('detail-email').textContent = user.email || '—';
             const phoneVal = userData.phone || '';
             document.getElementById('detail-phone').textContent = phoneVal || '—';
@@ -867,7 +869,13 @@
         });
 
         // ── Name inline edit ──
+        ['name-first-input', 'name-last-input'].forEach(id =>
+            document.getElementById(id).addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); document.getElementById('name-save-btn').click(); }
+            }));
         document.getElementById('name-cancel-btn').addEventListener('click', () => {
+            const fi = document.getElementById('name-first-input'), la = document.getElementById('name-last-input');
+            fi.value = fi.dataset.saved || ''; la.value = la.dataset.saved || '';
             document.getElementById('name-display').classList.remove('hidden');
             document.getElementById('name-edit-row').style.display = 'none';
             document.getElementById('name-feedback').classList.add('hidden');
@@ -887,6 +895,8 @@
                 await updateDoc(doc(db, 'users', currentUser.uid), { firstName: first, lastName: last });
                 await updateProfile(currentUser, { displayName: `${first} ${last}`.trim() });
                 const display = `${first} ${last}`.trim();
+                document.getElementById('name-first-input').dataset.saved = first;
+                document.getElementById('name-last-input').dataset.saved  = last;
                 document.getElementById('detail-name').textContent = display;
                 document.getElementById('welcome-name').textContent = `Welcome back, ${display}`;
                 document.getElementById('dropdown-name').textContent = display;
