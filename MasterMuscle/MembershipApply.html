@@ -265,6 +265,9 @@
                         <img id="pm-qr-img" src="" alt="Payment QR" class="hidden w-full h-full object-contain p-4">
                         <p id="pm-qr-empty" class="hidden text-gray-600 text-xs font-bold text-center px-4">QR not set up yet.<br>Contact the gym.</p>
                     </div>
+                    <a id="pm-qr-download" href="#" download="MasterMuscle-GCash-QR.png" class="hidden mt-3 flex items-center justify-center gap-2 w-full max-w-[200px] mx-auto bg-zinc-700 hover:bg-zinc-600 border border-gray-600 text-gray-200 font-bold text-xs py-2 rounded-lg uppercase tracking-widest transition-all">
+                        <i class="fa-solid fa-download text-xs"></i> Download QR
+                    </a>
                 </div>
 
                 <!-- Instructions -->
@@ -484,12 +487,17 @@
                     const img = document.getElementById('pm-qr-img');
                     img.src = snap.data().dataURL;
                     img.classList.remove('hidden');
+                    const dl = document.getElementById('pm-qr-download');
+                    dl.href = snap.data().dataURL;
+                    dl.classList.remove('hidden');
                 } else {
+                    document.getElementById('pm-qr-download').classList.add('hidden');
                     document.getElementById('pm-qr-empty').classList.remove('hidden');
                 }
             } catch (e) {
                 console.error('QR load error:', e);
                 document.getElementById('pm-qr-skeleton').classList.add('hidden');
+                document.getElementById('pm-qr-download').classList.add('hidden');
                 document.getElementById('pm-qr-empty').textContent = 'QR not set up yet. Contact the gym.';
                 document.getElementById('pm-qr-empty').classList.remove('hidden');
             }
